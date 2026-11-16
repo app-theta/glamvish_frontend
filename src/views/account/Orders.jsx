@@ -1,0 +1,330 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { account } from '@/api/endpoints';
+import { useAuth } from '@/context/AuthContext';
+import { useBusiness } from '@/context/BusinessContext';
+import { useWishlist } from '@/context/WishlistContext';
+import { useApi } from '@/hooks/useApi';
+import { AddressBlock, ProdCell, ShipInfo, StatusBadge, TrackSteps, itemsCount } from '@/components/account/OrderParts';
+import { site } from '@/lib/site';
+import { fullName, longDate, niceDate } from '@/utils/format';
+import { money } from '@/utils/product';
+import { logoSrc } from '@/utils/images';
+
+// the API finds an order by its numeric id (orders/details/{id})
+const orderHref = (o) => `/account/orders/${o.id}`;
+const PAY = { 'Cash On Delivery': 'Cash on delivery', SSL: 'Card payment', Stripe: 'Card payment', AamarPay: 'Card payment', Paypal: 'PayPal', Bkash: 'bKash', Nagad: 'Nagad' };
+const payLabel = (o) => o.payment_method || PAY[o.payment_type] || o.payment_type || '';
+
+/** The orders table (dashboard + order history). */
+function OrdersTable({ orders = [], symbol }) {
+  return (
+    <div className="table-responsive">
+      <table className="gv-table">
+        <thead>
+          <tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {orders.map((o) => (
+            <tr key={o.id}>
+              <td className="num">#{o.invoice_no}</td>
+              <td>{niceDate(o.date)}</td>
+              <td>{itemsCount(o)}</td>
+              <td className="num">{money(o.total_amount, symbol)}</td>
+              <td><StatusBadge status={o.sale_status} /></td>
+              <td>
+                <div className="gv-row-actions">
+                  {o.can_request_return ? <Link href={`${orderHref(o)}/return`} className="btn-gv btn-gv-sm">Return</Link> : null}
+                  <Link href={orderHref(o)} className="btn-gv btn-gv-sm btn-gv-dark">View</Link>
+                </div>
+              </td>
+            </tr>
+          ))}
+          {!orders.length ? <tr><td colSpan={6} className="text-muted">No orders yet.</td></tr> : null}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Dashboard() {
+  const { customer } = useAuth();
+  const { currencySymbol } = useBusiness();
+  const wish = useWishlist();
+  const dash = useApi(() => account.dashboard(), []);
+  const recent = useApi(() => account.orders({ per_page: 3 }), []);
+  const returns = useApi(() => account.returns({ per_page: 1 }), []);
+  const c = dash.data?.customer || customer;
+  const list = recent.data?.data || [];
+  const inProgress = list.filter((o) => ['Pending', 'Processing', 'Confirmed'].includes(o.sale_status)).length;
+  const since = c?.joining_date ? new Date(c.joining_date.replace(/(\d+) (\w+) (\d+).*/, '$2 $1, $3')) : null;
+
+  return (
+    <>
+      <div className="gv-box">
+        <h2 className="gv-dash-title">Hello, {c?.first_name || fullName(c)}!</h2>
+        <p className="text-muted mb-0">From your account dashboard you can check your recent orders, follow your returns,
+          manage your wishlist and update your profile and password.</p>
+      </div>
+
+      <div className="gv-stats">
+        <Link href="/account/orders" className="gv-stat"><i className="bi bi-box-seam"></i><div><b>{dash.data?.total_orders ?? '–'}</b><span>Total orders</span></div></Link>
+        <Link href="/account/orders" className="gv-stat"><i className="bi bi-truck"></i><div><b>{recent.data ? inProgress : '–'}</b><span>In progress</span></div></Link>
+        <Link href="/account/wishlist" className="gv-stat"><i className="bi bi-heart"></i><div><b>{wish.count || dash.data?.total_wishlist || 0}</b><span>Wishlist</span></div></Link>
+        <Link href="/account/returns" className="gv-stat"><i className="bi bi-arrow-counterclockwise"></i><div><b>{returns.data?.total ?? '–'}</b><span>Returns</span></div></Link>
+      </div>
+
+      <div className="gv-box">
+        <div className="gv-dash-head">
+          <h2 className="gv-dash-title">Recent orders</h2>
+          <Link href="/account/orders" className="gv-link">View all orders</Link>
+        </div>
+        <OrdersTable orders={list} symbol={currencySymbol} />
+      </div>
+
+      <div className="row g-4">
+        <div className="col-md-6">
+          <div className="gv-box h-100">
+            <div className="gv-dash-head">
+              <h2 className="gv-dash-title">Shipping address</h2>
+              <Link href="/account/addresses" className="gv-link">Edit</Link>
+            </div>
+            <AddressBlock a={{ name: fullName(c), address: c?.address, city: c?.city, country: c?.country }} extra={c?.phone} />
+          </div>
+        </div>
+        <div className="col-md-6">
+          <div className="gv-box h-100">
+            <div className="gv-dash-head">
+              <h2 className="gv-dash-title">Account details</h2>
+              <Link href="/account/profile" className="gv-link">Edit</Link>
+            </div>
+            <dl className="gv-info">
+              <dt>Name</dt><dd>{fullName(c)}</dd>
+              <dt>Email</dt><dd>{c?.email}</dd>
+              <dt>Phone</dt><dd>{c?.phone}</dd>
+              <dt>Member since</dt><dd>{since && !Number.isNaN(since.getTime()) ? since.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '—'}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div className="gv-dash-help">
+        <i className="bi bi-chat-dots"></i>
+        <div><b>Need help with an order?</b><span>Our support team is online from {site.openingHours}.</span></div>
+        <Link href="/account/chat" className="btn-gv btn-gv-dark">Start live chat</Link>
+      </div>
+    </>
+  );
+}
+
+const TABS = [['', 'All'], ['Processing', 'Processing'], ['Confirmed', 'Shipped'], ['Delivery', 'Delivered'], ['Cancelled', 'Cancelled']];
+
+export function OrderHistory() {
+  const sp = useSearchParams();
+  const { currencySymbol } = useBusiness();
+  const status = sp.get('status') || '';
+  const page = Math.max(1, Number(sp.get('page')) || 1);
+  const { data } = useApi(() => account.orders({ status: status || undefined, page, per_page: 7 }), [status, page]);
+  const all = useApi(() => account.orders({ per_page: 100 }), []);
+  const counts = (all.data?.data || []).reduce((a, o) => ({ ...a, [o.sale_status]: (a[o.sale_status] || 0) + 1 }), {});
+  const total = all.data?.meta?.total ?? (all.data?.data || []).length;
+  const meta = data?.meta || {};
+  const href = (s, p = 1) => {
+    const q = new URLSearchParams({ ...(s ? { status: s } : {}), ...(p > 1 ? { page: String(p) } : {}) }).toString();
+    return q ? `/account/orders?${q}` : '/account/orders';
+  };
+
+  return (
+    <div className="gv-box">
+      <div className="gv-dash-head">
+        <h2 className="gv-dash-title">Order history</h2>
+        <span className="text-muted small">{meta.total ? `Showing ${meta.from}–${meta.to} of ${meta.total} orders` : ''}</span>
+      </div>
+      <ul className="gv-dash-tabs">
+        {TABS.map(([key, label]) => (
+          <li key={label}>
+            <Link href={href(key)} className={status === key ? 'active' : undefined}>{label} <span>{key ? counts[key] || 0 : total}</span></Link>
+          </li>
+        ))}
+      </ul>
+      <OrdersTable orders={data?.data || []} symbol={currencySymbol} />
+      {Number(meta.last_page) > 1 ? (
+        <nav className="gv-pagination" aria-label="Orders pages">
+          {Array.from({ length: meta.last_page }, (_, i) => i + 1).map((p) => (
+            <Link key={p} href={href(status, p)} className={p === meta.current_page ? 'active' : undefined} aria-current={p === meta.current_page ? 'page' : undefined}>{p}</Link>
+          ))}
+          {meta.current_page < meta.last_page ? <Link href={href(status, meta.current_page + 1)} aria-label="Next page"><i className="bi bi-chevron-right"></i></Link> : null}
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
+export function useOrder(id) {
+  return useApi(() => account.order(id), [id]);
+}
+
+export function OrderDetails({ id }) {
+  const { currencySymbol } = useBusiness();
+  const { data: o, loading, error } = useOrder(id);
+  const m = (n) => money(n, currencySymbol);
+  if (loading) return <div className="gv-box text-muted">Loading order…</div>;
+  if (error || !o) return <div className="gv-box"><p className="mb-3">{error?.message || 'Order not found.'}</p><Link href="/account/orders" className="btn-gv">Back to orders</Link></div>;
+  const a = o.shipping_address || {};
+
+  return (
+    <>
+      <div className="gv-box">
+        <div className="gv-dash-head">
+          <div>
+            <h2 className="gv-dash-title mb-2">Order #{o.invoice_no}</h2>
+            <p className="text-muted mb-0">Placed on {longDate(o.date)} · {itemsCount(o)}</p>
+          </div>
+          <StatusBadge status={o.sale_status} />
+        </div>
+        <TrackSteps order={o} />
+        <ShipInfo order={o}>
+          <Link href={`/track-order?order=${encodeURIComponent(o.unique_code)}`} className="gv-link">Track package</Link>
+        </ShipInfo>
+      </div>
+
+      <div className="row g-4">
+        <div className="col-xl-8">
+          <div className="gv-box h-100">
+            <h2 className="gv-dash-title">Items</h2>
+            <div className="table-responsive">
+              <table className="gv-table">
+                <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+                <tbody>
+                  {(o.products || []).map((l) => (
+                    <tr key={l.id}>
+                      <td><ProdCell product={l.product} note={[l.product?.category?.name, l.barcode?.combination].filter(Boolean).join(' · ')} /></td>
+                      <td>{m(l.selling_price)}</td>
+                      <td>{l.quantity}</td>
+                      <td className="num">{m(l.subtotal_price)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div className="col-xl-4">
+          <div className="gv-box gv-summary h-100">
+            <h4>Order summary</h4>
+            <div className="row-line"><span>Subtotal</span><span>{m(o.sub_total)}</span></div>
+            {Number(o.discount_coupon_amount) || Number(o.discount_amount) ? (
+              <div className="row-line"><span>Discount</span><span>−{m(Number(o.discount_coupon_amount || 0) + Number(o.discount_amount || 0))}</span></div>
+            ) : null}
+            <div className="row-line"><span>Shipping</span><span>{Number(o.shipping_charge) ? m(o.shipping_charge) : 'Free'}</span></div>
+            <div className="row-line"><span>Tax</span><span>{m(0)}</span></div>
+            <div className="row-line total"><span>Total</span><span>{m(o.total_amount)}</span></div>
+            <div className="gv-pay-info"><i className="bi bi-credit-card"></i>
+              <div><b>{payLabel(o)}</b><small>{o.sale_paid_status === 'Paid' ? `Paid on ${niceDate(o.date)}` : 'Not paid yet'}</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="row g-4">
+        <div className="col-md-6">
+          <div className="gv-box h-100">
+            <h2 className="gv-dash-title">Shipping address</h2>
+            <AddressBlock a={a} extra={a.phone} />
+          </div>
+        </div>
+        <div className="col-md-6">
+          <div className="gv-box h-100">
+            <h2 className="gv-dash-title">Billing address</h2>
+            <AddressBlock a={a} extra={a.email} />
+          </div>
+        </div>
+      </div>
+
+      <div className="gv-dash-actions">
+        <Link href="/account/orders" className="btn-gv"><i className="bi bi-arrow-left"></i>Back to orders</Link>
+        <Link href={`${orderHref(o)}/invoice`} className="btn-gv"><i className="bi bi-download"></i>Download invoice</Link>
+        <Link href="/account/chat" className="btn-gv btn-gv-dark"><i className="bi bi-chat-dots"></i>Need help?</Link>
+      </div>
+    </>
+  );
+}
+
+export function Invoice({ id }) {
+  const { currencySymbol, info } = useBusiness();
+  const { data: o, loading, error } = useOrder(id);
+  const m = (n) => money(n, currencySymbol);
+  if (loading) return <main className="gv-container pb-5"><div className="gv-box text-muted">Loading invoice…</div></main>;
+  if (error || !o) return <main className="gv-container pb-5"><div className="gv-box">{error?.message || 'Order not found.'}</div></main>;
+  const a = o.shipping_address || {};
+  const line2 = [a.city, a.zip_code].filter(Boolean).join(' ') + (a.country ? `, ${a.country}` : '');
+
+  return (
+    <main className="gv-container pb-5">
+      <div className="gv-invoice-wrap">
+        <div className="gv-invoice-toolbar">
+          <Link href={orderHref(o)} className="btn-gv"><i className="bi bi-arrow-left"></i>Back to order</Link>
+          <button type="button" className="btn-gv btn-gv-dark" onClick={() => window.print()}><i className="bi bi-printer"></i>Print / Save as PDF</button>
+        </div>
+        <article className="gv-box gv-invoice">
+          <header className="gv-invoice-head">
+            <div>
+              <img src={logoSrc(info)} alt={info?.name || 'Glamvish'} width={325} height={240} className="gv-invoice-logo" />
+              <address className="gv-address mb-0">
+                {[info?.address, info?.city].filter(Boolean).join(', ')}<br />
+                {[info?.email, info?.phone].filter(Boolean).join(' · ')}
+              </address>
+            </div>
+            <div className="gv-invoice-meta">
+              <h2>Invoice</h2>
+              <dl>
+                <dt>Invoice no.</dt><dd>INV-{String(o.invoice_no).replace(/^\D+-?/, '')}</dd>
+                <dt>Order no.</dt><dd>#{o.invoice_no}</dd>
+                <dt>Date</dt><dd>{longDate(o.date)}</dd>
+                <dt>Status</dt><dd><StatusBadge status={o.sale_paid_status === 'Paid' ? 'Paid' : 'Pending'} /></dd>
+              </dl>
+            </div>
+          </header>
+          <div className="row g-4 gv-invoice-parties">
+            <div className="col-sm-6">
+              <h3>Billed to</h3>
+              <address className="gv-address mb-0"><b>{a.name}</b>{a.address}<br />{line2}<br />{a.email}</address>
+            </div>
+            <div className="col-sm-6">
+              <h3>Shipped to</h3>
+              <address className="gv-address mb-0"><b>{a.name}</b>{a.address}<br />{line2}<br />{a.phone}</address>
+            </div>
+          </div>
+          <div className="table-responsive">
+            <table className="gv-table gv-invoice-table">
+              <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
+              <tbody>
+                {(o.products || []).map((l, i) => (
+                  <tr key={l.id}>
+                    <td>{i + 1}</td>
+                    <td><b>{l.product?.name}</b><small>{[l.product?.category?.name, l.barcode?.combination].filter(Boolean).join(' · ')}</small></td>
+                    <td>{l.quantity}</td>
+                    <td>{m(l.selling_price)}</td>
+                    <td className="num">{m(l.subtotal_price)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="gv-invoice-totals gv-summary">
+            <div className="row-line"><span>Subtotal</span><span>{m(o.sub_total)}</span></div>
+            <div className="row-line"><span>Shipping</span><span>{Number(o.shipping_charge) ? m(o.shipping_charge) : 'Free'}</span></div>
+            <div className="row-line"><span>Tax</span><span>{m(0)}</span></div>
+            <div className="row-line total"><span>{o.sale_paid_status === 'Paid' ? 'Total paid' : 'Total'}</span><span>{m(o.total_amount)}</span></div>
+          </div>
+          <footer className="gv-invoice-foot">
+            <p className="mb-1"><b>Payment:</b> {payLabel(o)}{o.sale_paid_status === 'Paid' ? ` · paid on ${longDate(o.date)}` : ''}</p>
+            <p className="text-muted mb-0">Thank you for shopping with {info?.name || 'Glamvish'}! Questions about this invoice? Email {info?.email}.</p>
+          </footer>
+        </article>
+      </div>
+    </main>
+  );
+}
