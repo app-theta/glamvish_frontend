@@ -177,6 +177,7 @@ export const bn = {
   Sort: 'সাজান',
   'No results': 'কোনো ফলাফল নেই',
   'No products match your filters.': 'আপনার ফিল্টারে কোনো প্রোডাক্ট মেলেনি।',
+  'No data found': 'কোনো তথ্য নেই',
   'Min price': 'সর্বনিম্ন দাম',
   'Max price': 'সর্বোচ্চ দাম',
   'Shop pages': 'শপের পাতা',

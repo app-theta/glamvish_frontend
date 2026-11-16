@@ -25,6 +25,7 @@ export default function Home({ name, sliders = [], categories = [], features = {
 
       {/* Hero */}
       <section className="gv-hero">
+        {hero.length ? null : <div className="gv-hero-empty gv-nodata">No data found</div>}
         {hero.map((s, i) => (
           <div className="gv-hero-item" key={s.id} style={{ backgroundImage: `url('${s.image}')` }}>
             {i === 0 ? (
@@ -48,11 +49,18 @@ export default function Home({ name, sliders = [], categories = [], features = {
       <section className="gv-section">
         <div className="gv-container">
           <div className="gv-cats">
-            {categories.filter((c) => !c.parent_id).slice(0, 6).map((c, i) => (
-              <Link href={`/shop?category=${c.slug}`} className="gv-cat" key={c.id}>
-                <div className="circle"><img src={categoryImage(c, i)} alt="" loading="lazy" data-ph="" /></div><span>{c.name}</span>
-              </Link>
-            ))}
+            {categories.filter((c) => !c.parent_id).slice(0, 6).map((c, i) => {
+              const img = categoryImage(c, i);
+              return (
+                <Link href={`/shop?category=${c.slug}`} className="gv-cat" key={c.id}>
+                  {img
+                    ? <div className="circle"><img src={img} alt="" loading="lazy" data-ph="" /></div>
+                    : <div className="circle gv-ph" aria-hidden="true"></div>}
+                  <span>{c.name}</span>
+                </Link>
+              );
+            })}
+            {categories.some((c) => !c.parent_id) ? null : <p className="gv-nodata">No data found</p>}
           </div>
         </div>
       </section>

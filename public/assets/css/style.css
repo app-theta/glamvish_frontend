@@ -150,6 +150,33 @@ img {
   background: var(--gv-white);
 }
 
+/* "No data found" - a list or section the admin has nothing in yet */
+.gv-nodata {
+  width: 100%;
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  color: var(--gv-muted);
+}
+
+.gv-hero-empty {
+  grid-column: 1 / -1;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gv-hero-1);
+}
+
+/* a category without its own picture: the striped placeholder circle, no label */
+.gv-cat .circle.gv-ph {
+  background: repeating-linear-gradient(135deg, var(--gv-placeholder-1) 0 10px, var(--gv-placeholder-2) 10px 20px);
+}
+
+.gv-cat .circle.gv-ph::after {
+  display: none;
+}
+
 /* ---------- buttons ---------- */
 .btn-gv {
   display: inline-flex;

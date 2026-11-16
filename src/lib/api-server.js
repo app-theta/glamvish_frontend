@@ -61,10 +61,6 @@ const listOf = (x) => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : 
 export const getBundle = cache(async () => {
   try {
     const bundle = await apiGet(`${F}/basic/all/list`);
-    if (bundle?.business?.id && !listOf(bundle.sliderLists).length) {
-      // no sliders in the admin yet: the design's two hero banners
-      bundle.sliderLists = (await sample(`${F}/basic/all/list`)).sliderLists;
-    }
     return { bundle: bundle?.business?.id ? bundle : null, closed: null };
   } catch (e) {
     return { bundle: null, closed: e?.status === 423 ? (e.message || 'closed') : null };
@@ -110,17 +106,13 @@ export const api = {
   campaigns: () => apiTry(`${F}/basic/campaigns`, { products: 8 }, { revalidate: 120 }),
   hotDeals: () => apiTry(`${F}/basic/hot-deals`, undefined, { revalidate: 120 }),
   products: (params) => apiTry(`${F}/products`, params),
-  // blog posts / FAQs: until the admin adds some, the design's samples show
+  // blog posts: until the admin adds some, the design's samples show (FAQs etc. show "No data found")
   blogs: async (params) => {
     const res = await apiTry(`${F}/blogs`, params);
     if (API_MODE === 'live' && res && !Number(res.total) && !params?.keyword) return sample(`${F}/blogs`, params);
     return res;
   },
-  faqs: async () => {
-    const res = await apiTry(`${F}/faqs`);
-    if (API_MODE === 'live' && Array.isArray(res) && !res.length) return sample(`${F}/faqs`);
-    return res;
-  },
+  faqs: () => apiTry(`${F}/faqs`),
   // the lowest / highest price in the shop, for the price slider's ends
   priceBounds: async () => {
     const [low, high] = await Promise.all([

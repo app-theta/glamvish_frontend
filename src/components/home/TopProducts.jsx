@@ -49,6 +49,7 @@ export default function TopProducts({ initial = [] }) {
         </div>
         <div className="gv-grid" id="topProducts" style={{ transition: 'opacity .25s', opacity: fading ? 0 : 1 }}>
           {list.map((p) => <ProductCard key={p.id} product={p} />)}
+          {list.length || fading ? null : <p className="gv-nodata" style={{ gridColumn: '1/-1' }}>No data found</p>}
         </div>
         <div className="text-center mt-5"><Link href="/shop" className="btn-gv">View All</Link></div>
       </div>

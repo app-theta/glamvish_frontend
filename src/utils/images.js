@@ -17,8 +17,10 @@ const CATEGORY_IMAGES = [
   `${IMG}/category/luchiana_cate3_115x115.jpg`,
 ];
 
-/** A category's picture, or one of the design's six circles by position. */
+/** A category's own picture - '' when the admin has not uploaded one (no demo pictures in live mode).
+    In dummy mode the design's six circles stand in, by position. */
 export const categoryImage = (c, i = 0) => {
   const own = c?.image || c?.icon;
-  return isPlaceholder(own) ? CATEGORY_IMAGES[i % CATEGORY_IMAGES.length] : own;
+  if (!isPlaceholder(own)) return own;
+  return process.env.NEXT_PUBLIC_API_MODE === 'live' ? '' : CATEGORY_IMAGES[i % CATEGORY_IMAGES.length];
 };

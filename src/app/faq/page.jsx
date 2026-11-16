@@ -31,6 +31,7 @@ export default async function FaqPage() {
               </div>
             </div>
           ))}
+          {faqs.length ? null : <p className="gv-nodata">No data found</p>}
         </div>
       </main>
     </>
