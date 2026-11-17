@@ -12,6 +12,7 @@ import { useProductActions } from '@/hooks/useProductActions';
 import { useSwiper } from '@/hooks/useSwiper';
 import ProductCard from '@/components/product/ProductCard';
 import QtyInput from '@/components/product/QtyInput';
+import VariantPicker, { firstVariant, variantStock } from '@/components/product/VariantPicker';
 import { youtubeId } from '@/lib/site';
 import { niceDate, fullName } from '@/utils/format';
 import { absoluteClient, shareLinks } from '@/utils/share';
@@ -120,15 +121,23 @@ export default function ProductDetails({ product: p }) {
   const { addToCart, toggleWish } = useProductActions();
   const wish = useWishlist();
   const barcodes = productBarcodes(p);
-  const [barcode, setBarcode] = useState(barcodes[0] || null);
+  // only a variant product has options to pick; the first one in stock is picked to start with
+  const isVariant = p.product_type === 'Variant' && barcodes.length > 0;
+  const [barcode, setBarcode] = useState(() => (isVariant ? firstVariant(barcodes) : barcodes[0] || null));
   const [qty, setQty] = useState(1);
   const badges = productBadges(p);
-  const price = priceParts(p, currencySymbol, barcodes.length > 1 ? barcode : undefined);
-  const oos = !inStock(p);
+  const price = priceParts(p, currencySymbol, isVariant ? barcode : undefined);
+  const oos = isVariant ? variantStock(barcode) <= 0 : !inStock(p);
   const reviews = Array.isArray(p.reviews) ? p.reviews : [];
   const share = shareLinks(absoluteClient(productUrl(p)), p.name, productImage(p));
   const related = Array.isArray(p.related_products) ? p.related_products : [];
-  const attrs = p.attributes?.length ? p.attributes : [['Brand', p.brand?.name], ['Category', p.category?.name]].filter(([, v]) => v);
+  // "Additional information": brand, category, the attributes by group ({ name, values[] }) and the warranty
+  const attrs = [
+    ['Brand', p.brand?.name],
+    ['Category', p.category?.name],
+    ...(Array.isArray(p.attributes) ? p.attributes.map((a) => (Array.isArray(a) ? a : [a.name, (a.values || []).join(', ')])) : []),
+    ['Warranty', p.warranty ? [p.warranty.period, p.warranty.note].filter(Boolean).join(' — ') : null],
+  ].filter(([, v]) => v);
 
   return (
     <>
@@ -140,13 +149,7 @@ export default function ProductDetails({ product: p }) {
             <h1 className="gv-pd-title">{p.name}</h1>
             {p.short_description ? <p className="gv-pd-short">{p.short_description}</p> : null}
             <div className="gv-pd-price">{price.old ? <del>{price.old}</del> : null}{price.text}</div>
-            {barcodes.length > 1 ? (
-              <div className="gv-size mb-4" role="group" aria-label="Options">
-                {barcodes.map((b) => (
-                  <button key={b.id} type="button" className={barcode?.id === b.id ? 'active' : undefined} onClick={() => setBarcode(b)}>{b.combination || b.barcode}</button>
-                ))}
-              </div>
-            ) : null}
+            {isVariant ? <VariantPicker product={p} barcodes={barcodes} barcode={barcode} onPick={(b) => { setBarcode(b); setQty(1); }} /> : null}
             <div className="gv-qty-box">
               <QtyInput value={qty} onChange={setQty} stepLabels />
               <button type="button" className="btn-gv btn-gv-dark flex-grow-1" disabled={oos} onClick={() => addToCart(p, Math.max(1, Number(qty) || 1), barcode)}>

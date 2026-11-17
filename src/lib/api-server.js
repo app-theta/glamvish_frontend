@@ -33,7 +33,9 @@ export async function apiGet(path, params, { revalidate = 300 } = {}) {
 
   const url = new URL(API_BASE + path);
   Object.entries(params || {}).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+    // an array the way Laravel reads it (and axios sends it): k[]=1&k[]=2
+    if (Array.isArray(v)) v.forEach((x) => url.searchParams.append(`${k}[]`, String(x)));
+    else if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
   });
   const res = await fetch(url, {
     headers: { Accept: 'application/json' },
@@ -50,14 +52,7 @@ export async function apiTry(path, params, options) {
   try { return await apiGet(path, params, options); } catch { return null; }
 }
 
-/** business + categories + brands + colours + sliders + SEO texts, once per request. */
-/** The design's sample answer for a path (used where the live API has nothing yet). */
-async function sample(path, params) {
-  return unwrap(await dummyRequest('get', path, { params }));
-}
-
-const listOf = (x) => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : []);
-
+/** business + categories + brands + colours + banners + SEO texts, once per request. */
 export const getBundle = cache(async () => {
   try {
     const bundle = await apiGet(`${F}/basic/all/list`);
@@ -79,17 +74,8 @@ export const getBlog = cache(async (slug) => {
   try {
     return { post: await apiGet(`${F}/blogs/${encodeURIComponent(slug)}`), missing: false };
   } catch (e) {
-    // the store has no blog posts yet: the design's sample posts stay readable
-    if (e?.status === 404 && API_MODE === 'live' && !(await liveBlogCount())) {
-      try { return { post: await sample(`${F}/blogs/${encodeURIComponent(slug)}`), missing: false }; } catch { /* not a sample either */ }
-    }
     return { post: null, missing: e?.status === 404 };
   }
-});
-
-const liveBlogCount = cache(async () => {
-  const res = await apiTry(`${F}/blogs`, { per_page: 1 });
-  return Number(res?.total ?? listOf(res).length ?? 0);
 });
 
 export const getCampaign = cache(async (slug) => {
@@ -106,13 +92,14 @@ export const api = {
   campaigns: () => apiTry(`${F}/basic/campaigns`, { products: 8 }, { revalidate: 120 }),
   hotDeals: () => apiTry(`${F}/basic/hot-deals`, undefined, { revalidate: 120 }),
   products: (params) => apiTry(`${F}/products`, params),
-  // blog posts: until the admin adds some, the design's samples show (FAQs etc. show "No data found")
-  blogs: async (params) => {
-    const res = await apiTry(`${F}/blogs`, params);
-    if (API_MODE === 'live' && res && !Number(res.total) && !params?.keyword) return sample(`${F}/blogs`, params);
-    return res;
-  },
+  // the store's own posts only - none yet means "No posts found", never sample posts
+  blogs: (params) => apiTry(`${F}/blogs`, params),
+  // the blog sidebar's categories / tags with their post counts
+  blogTaxonomy: () => apiTry(`${F}/blogs/taxonomy`),
   faqs: () => apiTry(`${F}/faqs`),
+  // Website Content (admin): Our Team members, and the About / Team page texts
+  team: () => apiTry(`${F}/team`),
+  page: (name) => apiTry(`${F}/pages/${name}`),
   // the lowest / highest price in the shop, for the price slider's ends
   priceBounds: async () => {
     const [low, high] = await Promise.all([

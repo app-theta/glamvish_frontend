@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useBusiness } from '@/context/BusinessContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
-import { writeJson } from '@/lib/storage';
+import { guestId, writeJson } from '@/lib/storage';
 import { money } from '@/utils/product';
 import { shippingFor } from './Cart';
 
@@ -66,6 +66,27 @@ export default function Checkout() {
       .catch(() => {});
   }, [ready, apiCart, applyPrices]);
 
+  // abandoned checkout follow-up (admin > Orders > Draft): the form is saved 1.5 s after the customer
+  // stops typing - only while the store has draft orders on and there is a way to reach them
+  const draftTimer = useRef(null);
+  useEffect(() => {
+    if (!features.draft_orders || !ready || !apiCart.length || !(f.phone.trim() || f.email.trim())) return undefined;
+    clearTimeout(draftTimer.current);
+    draftTimer.current = setTimeout(() => {
+      checkoutApi.draft({
+        guest_id: guestId(),
+        cart: apiCart.map(({ total_price, ...line }) => line),
+        full_name: f.name.trim() || undefined,
+        phone: f.phone.trim() || undefined,
+        email: f.email.trim() || undefined,
+        address: f.address.trim() || undefined,
+        city: f.city.trim() || undefined,
+        country: f.country || undefined,
+      }).catch(() => { /* a draft is best effort - never in the customer's way */ });
+    }, 1500);
+    return () => clearTimeout(draftTimer.current);
+  }, [features.draft_orders, ready, apiCart, f.name, f.phone, f.email, f.address, f.city, f.country]);
+
   const set = (k) => (e) => setF((cur) => ({ ...cur, [k]: e.target.value }));
   const discount = coupon ? Number(coupon.discount_amount || 0) : 0;
   const ship = shippingFor(subtotal, shipping, area);
@@ -107,6 +128,8 @@ export default function Checkout() {
       shipping_area: area,
       order_note: f.note || undefined,
       payment_type: pay || 'Cash On Delivery',
+      // the order replaces this browser's checkout draft
+      guest_id: guestId(),
       website: '',
       form_rendered_at: Math.floor(renderedAt.current / 1000),
     };
@@ -158,7 +181,7 @@ export default function Checkout() {
               <div className="col-12"><label htmlFor="coCountry">Country *</label>
                 <select id="coCountry" className="form-select" required value={f.country} onChange={set('country')}>
                   <option value="">Select a country</option>
-                  {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
+                  {[...new Set([...COUNTRIES, f.country].filter(Boolean))].map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
               <div className="col-12"><label htmlFor="coAddress">Street address *</label><input id="coAddress" className="form-control" placeholder="House number and street name" required autoComplete="street-address" value={f.address} onChange={set('address')} /></div>

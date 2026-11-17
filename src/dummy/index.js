@@ -1,4 +1,4 @@
-import { brands, bundle, business, categories, colours, seoMeta, sliders } from './business';
+import { banners, brands, bundle, business, categories, colours, seoMeta, sliders } from './business';
 import { byId, bySlug, campaign, featuredIds, hotDeal, megaIds, products, related, reviews } from './products';
 import { blogs, chat, customer, faqs, findOrder, orders, returnReasons, returns, sampleSuccessOrder } from './content';
 
@@ -60,13 +60,12 @@ function productList(params = {}) {
     list = list.filter((p) => [p.name, p.sku, p.short_description, p.category?.name, p.brand?.name].join(' ').toLowerCase().includes(kw));
   }
   if (params.category_id) list = list.filter((p) => String(p.category?.id) === String(params.category_id));
-  if (params.brand_id) list = list.filter((p) => String(p.brand?.id) === String(params.brand_id));
+  if (params.brand_id) list = list.filter((p) => [].concat(params.brand_id).map(String).includes(String(p.brand?.id)));
   if (params.is_featured === 'Yes') list = list.filter((p) => p.is_featured === 'Yes');
   if (params.min_price) list = list.filter((p) => price(p) >= Number(params.min_price));
   if (params.max_price) list = list.filter((p) => price(p) <= Number(params.max_price));
-  // design-only filters (the API has no colour / capacity filter yet)
-  if (params.colour) list = list.filter((p) => (p.colours || []).includes(params.colour));
-  if (params.capacity) list = list.filter((p) => p.capacity === params.capacity);
+  // colour_id[] / attribute_id[]: the sample products carry colour names only, so only colours filter here
+  if (params.colour_id) list = list.filter((p) => (p.colours || []).some((c) => [].concat(params.colour_id).map(String).includes(String(c?.id ?? c))));
   const sorters = {
     price_low: (a, b) => price(a) - price(b),
     price_high: (a, b) => price(b) - price(a),
@@ -141,6 +140,7 @@ const routes = [
   ['get', `${F}/basic/brand`, () => brands],
   ['get', `${F}/basic/colour`, () => colours],
   ['get', `${F}/basic/slider`, () => sliders],
+  ['get', `${F}/basic/banners`, (_, o) => (o.params?.position ? banners.filter((b) => b.position === o.params.position) : banners)],
   ['get', `${F}/basic/seo-meta`, () => seoMeta],
   // the header's Brands menu shows the first three featured products
   ['get', `${F}/basic/featured-products`, () => ({ products: [...megaIds, ...featuredIds.filter((id) => !megaIds.includes(id))].map(byId).map(card) })],

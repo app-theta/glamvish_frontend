@@ -1,5 +1,6 @@
-/* The shop URL (?q=&category=&brand=&capacity=&colour=&min=&max=&sort=&page=) <-> the
-   products API params. Shared by the server page (first render, SEO) and the browser view. */
+/* The shop URL (?q=&category=&brand=a,b&colour=1,2&attr=3,4&min=&max=&sort=&page=) <-> the
+   products API params. Shared by the server page (first render, SEO) and the browser view.
+   brand = brand slugs, colour = colour ids, attr = attribute value ids (Capacity, Size...). */
 
 // the price slider's ends when the shop's own price range is unknown (the design's $20 – $200)
 export const PRICE_MIN = 20;
@@ -16,6 +17,12 @@ export const SORTS = [
 ];
 
 const one = (v) => (Array.isArray(v) ? v[0] : v) || '';
+/** "a,b,,c" -> ['a', 'b', 'c'] (unique) */
+const many = (v) => [...new Set(String(v || '').split(',').map((x) => x.trim()).filter(Boolean))];
+const ids = (v) => many(v).filter((x) => /^\d+$/.test(x));
+
+/** The list with `value` added, or taken out when it is there already (a ticked filter clicked again). */
+export const toggle = (list, value) => (list.includes(String(value)) ? list.filter((x) => x !== String(value)) : [...list, String(value)]);
 
 /** Plain filter state from URL search params (a URLSearchParams or Next's searchParams object). */
 export function readShopQuery(sp, bounds = DEFAULT_BOUNDS) {
@@ -25,9 +32,9 @@ export function readShopQuery(sp, bounds = DEFAULT_BOUNDS) {
   return {
     q: get('q'),
     category: get('category'),
-    brand: get('brand'),
-    capacity: get('capacity'),
-    colour: get('colour'),
+    brands: many(get('brand')),
+    colours: ids(get('colour')),
+    attrs: ids(get('attr')),
     min,
     max,
     sort: SORTS.some(([k]) => k === get('sort')) ? get('sort') : 'default',
@@ -41,9 +48,9 @@ export function shopHref(s) {
   const p = new URLSearchParams();
   if (s.q) p.set('q', s.q);
   if (s.category) p.set('category', s.category);
-  if (s.brand) p.set('brand', s.brand);
-  if (s.capacity) p.set('capacity', s.capacity);
-  if (s.colour) p.set('colour', s.colour);
+  if (s.brands?.length) p.set('brand', s.brands.join(','));
+  if (s.colours?.length) p.set('colour', s.colours.join(','));
+  if (s.attrs?.length) p.set('attr', s.attrs.join(','));
   const b = s.bounds || DEFAULT_BOUNDS;
   if (s.min && s.min !== b.min) p.set('min', s.min);
   if (s.max && s.max !== b.max) p.set('max', s.max);
@@ -58,17 +65,20 @@ const bySlug = (list, slug) => list.find((x) => x.slug === slug || String(x.id) 
 /** The products API params for a filter state. */
 export function apiParams(s, { categories = [], brands = [] } = {}) {
   const cat = s.category ? bySlug(categories, s.category) : null;
-  const brand = s.brand ? bySlug(brands, s.brand) : null;
+  const brandIds = (s.brands || []).map((slug) => bySlug(brands, slug)?.id).filter(Boolean);
+  const list = (x) => (x?.length ? x : undefined);
   return {
     keyword: s.q || undefined,
-    category_id: cat?.id,
-    brand_id: brand?.id,
+    // ?category= takes a main category or a sub-category (the mega menu links both)
+    category_id: cat && !cat.parent_id ? cat.id : undefined,
+    sub_category_id: cat?.parent_id ? cat.id : undefined,
+    // arrays go out as brand_id[]=1&brand_id[]=2 - a product matches any of the ticked ones
+    brand_id: list(brandIds),
+    colour_id: list(s.colours),
+    attribute_id: list(s.attrs),
     min_price: s.min !== (s.bounds || DEFAULT_BOUNDS).min ? s.min : undefined,
     max_price: s.max !== (s.bounds || DEFAULT_BOUNDS).max ? s.max : undefined,
     sort: SORTS.find(([k]) => k === s.sort)?.[2] || undefined,
-    // the design's colour / capacity filters (the API has none yet - it ignores them)
-    colour: s.colour || undefined,
-    capacity: s.capacity || undefined,
     page: s.page,
     per_page: PER_PAGE,
   };

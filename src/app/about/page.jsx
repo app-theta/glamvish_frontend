@@ -1,5 +1,8 @@
 import Link from 'next/link';
+import { api } from '@/lib/api-server.js';
 import { JsonLd, breadcrumbLd, pageMetadata, siteInfo } from '@/lib/seo.jsx';
+
+export const revalidate = 300;
 
 export async function generateMetadata() {
   const { seo } = await siteInfo();
@@ -12,47 +15,58 @@ export async function generateMetadata() {
   });
 }
 
-export default function AboutPage() {
+const list = (x) => (Array.isArray(x) ? x : []);
+
+/* Website Content > About page: story, picture, numbers and values. Nothing is made up - a part the
+   admin has not filled in is not shown (nothing at all = "No data found"). */
+export default async function AboutPage() {
+  const page = await api.page('about');
+  const story = list(page?.story_paragraphs);
+  const stats = list(page?.stats);
+  const values = list(page?.values);
+  const empty = !story.length && !page?.image && !stats.length && !values.length;
+
   return (
     <>
       <JsonLd data={breadcrumbLd([['Home', '/'], ['About Us', '/about']])} />
-        <section className="gv-pagehero is-light" style={{ backgroundImage: "url('/assets/images/banner/luchiana_banner_2.jpg')" }}>
-          <h1>About Us</h1>
-          <ul className="gv-breadcrumb">
-            <li><Link href="/">Home</Link></li>
-            <li>About Us</li>
-          </ul>
-        </section>
+      <section className="gv-pagehero is-light" style={{ backgroundImage: "url('/assets/images/banner/luchiana_banner_2.jpg')" }}>
+        <h1>About Us</h1>
+        <ul className="gv-breadcrumb">
+          <li><Link href="/">Home</Link></li>
+          <li>About Us</li>
+        </ul>
+      </section>
       <main>
+        {empty ? (
+          <section className="gv-section"><div className="gv-container"><p className="gv-nodata">No data found</p></div></section>
+        ) : null}
+        {story.length || page?.image ? (
           <section className="gv-section">
             <div className="gv-container">
               <div className="gv-about">
-                <div className="gv-about-img"><img src="/assets/images/banner/luchiana_banner_1.jpg" alt="Glamvish serum on silk" loading="lazy" data-ph="" /></div>
+                {page?.image ? <div className="gv-about-img"><img src={page.image} alt="Our story" loading="lazy" data-ph="" /></div> : null}
                 <div className="gv-about-text">
                   <div className="gv-heading text-start mb-4">
                     <div className="gv-eyebrow">Our</div><span className="gv-dot"></span>
                     <h2 className="gv-title">Story</h2>
                   </div>
-                  <p>Glamvish began with a simple idea: beauty products should be as kind to your skin as they are to look
-                    at. We were tired of long ingredient lists we couldn't pronounce, so we set out to make our own.</p>
-                  <p>Today we create skincare, makeup, fragrance and hair care with natural, carefully sourced ingredients
-                    — tested by real people and never on animals. Every formula is made to be gentle, effective and good for
-                    you and the environment.</p>
+                  {story.map((p, i) => <p key={i}>{p}</p>)}
                   <Link href="/team" className="btn-gv mt-3">Meet our team</Link>
                 </div>
               </div>
             </div>
           </section>
+        ) : null}
+        {stats.length ? (
           <section className="gv-about-stats">
             <div className="gv-container">
               <ul>
-                <li><b>2000+</b><span>Happy customers</span></li>
-                <li><b>40+</b><span>Countries we ship to</span></li>
-                <li><b>100%</b><span>Cruelty-free</span></li>
-                <li><b>30 days</b><span>Money back warranty</span></li>
+                {stats.map((s, i) => <li key={i}><b>{s.value}</b><span>{s.label}</span></li>)}
               </ul>
             </div>
           </section>
+        ) : null}
+        {values.length ? (
           <section className="gv-section gv-features">
             <div className="gv-container">
               <div className="gv-heading">
@@ -60,34 +74,29 @@ export default function AboutPage() {
                 <h2 className="gv-title">Believe In</h2>
               </div>
               <div className="row g-4 g-md-5 text-center justify-content-center">
-                <div className="col-md-4"><i className="bi bi-flower1"></i>
-                  <h4>Clean Ingredients</h4><span className="gv-dot"></span>
-                  <p>Plant-based, organic ingredients chosen for skin that looks and feels healthy.</p>
-                </div>
-                <div className="col-md-4"><i className="bi bi-recycle"></i>
-                  <h4>Kind Packaging</h4><span className="gv-dot"></span>
-                  <p>Refillable containers, recycled glass and plastic-free materials wherever we can.</p>
-                </div>
-                <div className="col-md-4"><i className="bi bi-heart"></i>
-                  <h4>Real Care</h4><span className="gv-dot"></span>
-                  <p>Our beauty experts are always ready to help you find what works for you.</p>
-                </div>
+                {values.map((v, i) => (
+                  <div className="col-md-4" key={i}><i className={`bi ${v.icon || 'bi-stars'}`}></i>
+                    <h4>{v.title}</h4><span className="gv-dot"></span>
+                    {v.text ? <p>{v.text}</p> : null}
+                  </div>
+                ))}
               </div>
             </div>
           </section>
-          <section className="gv-section">
-            <div className="gv-container">
-              <div className="gv-about-cta">
-                <h2 className="gv-title">Find your new favourite</h2>
-                <p className="text-muted">Explore skincare, makeup, fragrance and hair care made with love.</p>
-                <div className="gv-dash-actions justify-content-center">
-                  <Link href="/shop" className="btn-gv btn-gv-dark">Shop now</Link>
-                  <Link href="/contact" className="btn-gv">Contact us</Link>
-                </div>
+        ) : null}
+        <section className="gv-section">
+          <div className="gv-container">
+            <div className="gv-about-cta">
+              <h2 className="gv-title">Find your new favourite</h2>
+              <p className="text-muted">Explore skincare, makeup, fragrance and hair care made with love.</p>
+              <div className="gv-dash-actions justify-content-center">
+                <Link href="/shop" className="btn-gv btn-gv-dark">Shop now</Link>
+                <Link href="/contact" className="btn-gv">Contact us</Link>
               </div>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
+      </main>
     </>
   );
 }

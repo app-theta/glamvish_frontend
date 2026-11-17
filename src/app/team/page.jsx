@@ -2,6 +2,7 @@ import Link from 'next/link';
 import NewsSlider from '@/components/common/NewsSlider';
 import { api } from '@/lib/api-server.js';
 import { JsonLd, breadcrumbLd, pageMetadata } from '@/lib/seo.jsx';
+import { telHref } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -13,115 +14,107 @@ export async function generateMetadata() {
   });
 }
 
+const SOCIAL = [['facebook', 'bi-facebook'], ['instagram', 'bi-instagram'], ['whatsapp', 'bi-whatsapp'], ['youtube', 'bi-youtube']];
+
+const list = (x) => (Array.isArray(x) ? x : []);
+
+/* Admin > Our Team (members) and Website Content > Our Team Page (mission, CEO, features).
+   Nothing is made up: a part the admin has not filled in is not shown (no members = "No data found"). */
 export default async function TeamPage() {
-  const res = await api.blogs({ per_page: 5 });
+  const [res, team, page] = await Promise.all([api.blogs({ per_page: 5 }), api.team(), api.page('team')]);
   const blogs = res?.data || [];
+  const members = list(team);
+  const mission = list(page?.mission_paragraphs);
+  const ceo = list(page?.ceo_message_paragraphs);
+  const features = list(page?.features);
+
   return (
     <>
       <JsonLd data={breadcrumbLd([['Home', '/'], ['Our Team', '/team']])} />
       <section className="gv-pagehero" style={{ backgroundImage: "url('/assets/images/brand/luchiana_brand_2.jpg')" }}>
-          <h1>Our Team</h1>
-          <ul className="gv-breadcrumb">
-            <li><Link href="/">Home</Link></li>
-            <li>Our Team</li>
-          </ul>
-        </section>
-        <main>
-          <section className="gv-section">
-            <div className="gv-container">
+        <h1>Our Team</h1>
+        <ul className="gv-breadcrumb">
+          <li><Link href="/">Home</Link></li>
+          <li>Our Team</li>
+        </ul>
+      </section>
+      <main>
+        <section className="gv-section">
+          <div className="gv-container">
+            {members.length ? (
               <div className="gv-team-grid">
-                <div className="gv-member">
-                  <div className="gv-member-img"><img src="/assets/images/brand/luchiana_brand_4.jpg" alt="Maria Culhane" loading="lazy" data-ph="" /></div>
-                  <div className="gv-member-body">
-                    <h3>Maria Culhane</h3><span className="gv-dot"></span>
-                    <div className="role">Makeup Artist</div>
-                    <p>Passionate about natural beauty and helping every client feel confident in their own skin.</p>
-                    <div className="gv-team-social"><a href="#"><i className="bi bi-facebook"></i></a><a href="#"><i className="bi bi-instagram"></i></a><a href="#"><i className="bi bi-whatsapp"></i></a><a href="#"><i className="bi bi-youtube"></i></a></div>
-                    <div className="gv-member-contact"><a href="tel:+1234567788"><i className="bi bi-telephone"></i> +123 456 77
-                        88</a><a href="mailto:info@glamvish.com"><i className="bi bi-envelope"></i> info@glamvish.com</a></div>
-                  </div>
-                </div>
-                <div className="gv-member">
-                  <div className="gv-member-img"><img src="/assets/images/brand/luchiana_brand_3.jpg" alt="Emery Herwitz" loading="lazy" data-ph="" /></div>
-                  <div className="gv-member-body">
-                    <h3>Emery Herwitz</h3><span className="gv-dot"></span>
-                    <div className="role">Makeup Artist</div>
-                    <p>Passionate about natural beauty and helping every client feel confident in their own skin.</p>
-                    <div className="gv-team-social"><a href="#"><i className="bi bi-facebook"></i></a><a href="#"><i className="bi bi-instagram"></i></a><a href="#"><i className="bi bi-whatsapp"></i></a><a href="#"><i className="bi bi-youtube"></i></a></div>
-                    <div className="gv-member-contact"><a href="tel:+1234567788"><i className="bi bi-telephone"></i> +123 456 77
-                        88</a><a href="mailto:info@glamvish.com"><i className="bi bi-envelope"></i> info@glamvish.com</a></div>
-                  </div>
-                </div>
-                <div className="gv-member">
-                  <div className="gv-member-img"><img src="/assets/images/brand/luchiana_brand_1.jpg" alt="Sofia Rahman" loading="lazy" data-ph="" /></div>
-                  <div className="gv-member-body">
-                    <h3>Sofia Rahman</h3><span className="gv-dot"></span>
-                    <div className="role">Skincare Expert</div>
-                    <p>Passionate about natural beauty and helping every client feel confident in their own skin.</p>
-                    <div className="gv-team-social"><a href="#"><i className="bi bi-facebook"></i></a><a href="#"><i className="bi bi-instagram"></i></a><a href="#"><i className="bi bi-whatsapp"></i></a><a href="#"><i className="bi bi-youtube"></i></a></div>
-                    <div className="gv-member-contact"><a href="tel:+1234567788"><i className="bi bi-telephone"></i> +123 456 77
-                        88</a><a href="mailto:info@glamvish.com"><i className="bi bi-envelope"></i> info@glamvish.com</a></div>
-                  </div>
-                </div>
-                <div className="gv-member">
-                  <div className="gv-member-img"><img src="/assets/images/brand/luchiana_brand_2.jpg" alt="Lena Moreau" loading="lazy" data-ph="" /></div>
-                  <div className="gv-member-body">
-                    <h3>Lena Moreau</h3><span className="gv-dot"></span>
-                    <div className="role">Hair Stylist</div>
-                    <p>Passionate about natural beauty and helping every client feel confident in their own skin.</p>
-                    <div className="gv-team-social"><a href="#"><i className="bi bi-facebook"></i></a><a href="#"><i className="bi bi-instagram"></i></a><a href="#"><i className="bi bi-whatsapp"></i></a><a href="#"><i className="bi bi-youtube"></i></a></div>
-                    <div className="gv-member-contact"><a href="tel:+1234567788"><i className="bi bi-telephone"></i> +123 456 77
-                        88</a><a href="mailto:info@glamvish.com"><i className="bi bi-envelope"></i> info@glamvish.com</a></div>
-                  </div>
-                </div>
+                {members.map((m) => {
+                  const links = SOCIAL.filter(([key]) => m.social?.[key]);
+                  return (
+                    <div className="gv-member" key={m.id}>
+                      {m.image ? <div className="gv-member-img"><img src={m.image} alt={m.name} loading="lazy" data-ph="" /></div> : null}
+                      <div className="gv-member-body">
+                        <h3>{m.name}</h3><span className="gv-dot"></span>
+                        {m.designation ? <div className="role">{m.designation}</div> : null}
+                        {m.bio ? <p>{m.bio}</p> : null}
+                        {links.length ? (
+                          <div className="gv-team-social">
+                            {links.map(([key, icon]) => <a key={key} href={m.social[key]} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on ${key}`}><i className={`bi ${icon}`}></i></a>)}
+                          </div>
+                        ) : null}
+                        {m.phone || m.email ? (
+                          <div className="gv-member-contact">
+                            {m.phone ? <a href={telHref(m.phone)}><i className="bi bi-telephone"></i> {m.phone}</a> : null}
+                            {m.email ? <a href={`mailto:${m.email}`}><i className="bi bi-envelope"></i> {m.email}</a> : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          </section>
+            ) : <p className="gv-nodata">No data found</p>}
+          </div>
+        </section>
+        {mission.length || ceo.length ? (
           <section className="gv-section pt-0">
             <div className="gv-container">
-              <div className="gv-heading">
-                <div className="gv-eyebrow">Our</div><span className="gv-dot"></span>
-                <h2 className="gv-title">Mission</h2>
-              </div>
-              <div className="gv-mission">
-                <p>We believe beauty should be simple, honest and kind. Every Glamvish formula starts with natural, carefully
-                  sourced ingredients and is tested by real people — never on animals.</p>
-                <p>Our goal is to make high-quality skincare and makeup accessible to everyone, with fair prices, sustainable
-                  packaging and a team that is always ready to help you find what works for you.</p>
-              </div>
-              <div className="gv-ceo">
-                <div className="gv-ceo-img"><img src="/assets/images/brand/luchiana_brand_1.jpg" alt="CEO portrait" loading="lazy" data-ph="" /></div>
-                <div className="gv-ceo-box">
-                  <div className="gv-heading mb-4">
-                    <div className="gv-eyebrow">Hello from</div><span className="gv-dot"></span>
-                    <h2 className="gv-title">CEO</h2>
+              {mission.length ? (
+                <>
+                  <div className="gv-heading">
+                    <div className="gv-eyebrow">Our</div><span className="gv-dot"></span>
+                    <h2 className="gv-title">Mission</h2>
                   </div>
-                  <p>When we started Glamvish, we wanted to build a beauty brand we would trust ourselves. Today our community
-                    has grown beyond what we imagined, but our promise is the same: clean ingredients, beautiful results and
-                    products that respect both you and the planet.</p>
-                  <p className="mb-0">Thank you for being part of our story — we can't wait to share what's next.</p>
+                  <div className="gv-mission">
+                    {mission.map((p, i) => <p key={i}>{p}</p>)}
+                  </div>
+                </>
+              ) : null}
+              {ceo.length ? (
+                <div className="gv-ceo">
+                  {page?.ceo_image ? <div className="gv-ceo-img"><img src={page.ceo_image} alt="CEO portrait" loading="lazy" data-ph="" /></div> : null}
+                  <div className="gv-ceo-box">
+                    <div className="gv-heading mb-4">
+                      <div className="gv-eyebrow">Hello from</div><span className="gv-dot"></span>
+                      <h2 className="gv-title">CEO</h2>
+                    </div>
+                    {ceo.map((p, i) => <p key={i} className={i === ceo.length - 1 ? 'mb-0' : undefined}>{p}</p>)}
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </div>
           </section>
+        ) : null}
+        {features.length ? (
           <section className="gv-section gv-features">
             <div className="gv-container">
               <div className="row g-4 g-md-5 text-center justify-content-center">
-                <div className="col-md-4"><i className="bi bi-flower1"></i>
-                  <h4>All Natural</h4><span className="gv-dot"></span>
-                  <p>Plant-based, organic ingredients chosen for skin that looks and feels healthy.</p>
-                </div>
-                <div className="col-md-4"><i className="bi bi-gem"></i>
-                  <h4>Top Quality</h4><span className="gv-dot"></span>
-                  <p>Every product is dermatologically tested and made in certified facilities.</p>
-                </div>
-                <div className="col-md-4"><i className="bi bi-coin"></i>
-                  <h4>10% Cashback</h4><span className="gv-dot"></span>
-                  <p>Earn points on every order and spend them on your next favourite product.</p>
-                </div>
+                {features.map((f, i) => (
+                  <div className="col-md-4" key={i}><i className={`bi ${f.icon || 'bi-stars'}`}></i>
+                    <h4>{f.title}</h4><span className="gv-dot"></span>
+                    {f.text ? <p>{f.text}</p> : null}
+                  </div>
+                ))}
               </div>
             </div>
           </section>
+        ) : null}
+        {blogs.length ? (
           <section className="gv-section">
             <div className="gv-container">
               <div className="gv-heading mb-5">
@@ -131,7 +124,8 @@ export default async function TeamPage() {
               <NewsSlider blogs={blogs} />
             </div>
           </section>
-        </main>
+        ) : null}
+      </main>
     </>
   );
 }

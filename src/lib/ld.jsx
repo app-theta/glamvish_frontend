@@ -1,6 +1,5 @@
 /* JSON-LD + URL helpers - safe for server and browser components. */
 import { plain } from '@/utils/text.js';
-import { site } from './site.js';
 import { logoSrc } from '@/utils/images';
 
 /** This store's public address - canonical URLs, sitemap and share previews hang off it. */
@@ -75,7 +74,6 @@ export function localBusinessLd(business, name) {
     email: business?.email || undefined,
     telephone: business?.phone || undefined,
     address: postalAddress(business),
-    openingHours: site.openingHoursLd,
     sameAs: sameAsLinks(business),
   };
 }

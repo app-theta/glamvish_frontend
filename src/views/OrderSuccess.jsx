@@ -16,7 +16,7 @@ const longDate = (d) => {
 
 /** "Order received": the order checkout just placed (kept for this tab in sessionStorage). */
 export default function OrderSuccess({ given }) {
-  const { currencySymbol } = useBusiness();
+  const { currencySymbol, info } = useBusiness();
   const m = (n) => money(n, currencySymbol);
   const [order, setOrder] = useState(given ?? null);
   const [loaded, setLoaded] = useState(given !== undefined);
@@ -52,6 +52,11 @@ export default function OrderSuccess({ given }) {
   const lines = o.products || [];
   const cod = o.payment_type === 'Cash On Delivery';
   const addr = o.shipping_address || {};
+  // the store's own "what happens next" list (admin > business settings); the design's three steps otherwise
+  const steps = (Array.isArray(info?.step_after_order_success) ? info.step_after_order_success : []).filter((s) => String(s || '').trim());
+  const STEP_ICONS = ['bi-envelope-check', 'bi-box-seam', 'bi-truck', 'bi-cash-coin', 'bi-emoji-smile'];
+  // the order number alone does not open the tracking page - the phone it was placed with does
+  const trackHref = `/track-order?order=${encodeURIComponent(o.unique_code || '')}${addr.phone ? `&phone=${encodeURIComponent(addr.phone)}` : ''}`;
 
   return (
     <main className="gv-container pb-5">
@@ -67,7 +72,7 @@ export default function OrderSuccess({ given }) {
             <div><dt>Payment</dt><dd>{PAY[o.payment_type] || o.payment_type || ''}</dd></div>
           </dl>
           <div className="gv-dash-actions justify-content-center">
-            <Link href={`/track-order?order=${encodeURIComponent(o.unique_code || '')}`} className="btn-gv btn-gv-dark"><i className="bi bi-truck"></i>Track your order</Link>
+            <Link href={trackHref} className="btn-gv btn-gv-dark"><i className="bi bi-truck"></i>Track your order</Link>
             <Link href="/shop" className="btn-gv">Continue shopping</Link>
           </div>
         </div>
@@ -104,11 +109,17 @@ export default function OrderSuccess({ given }) {
               </address>
               <h2 className="gv-dash-title">What happens next</h2>
               <ol className="gv-next-steps">
-                <li><i className="bi bi-envelope-check"></i><span><b>Confirmation email</b>Your order details are on their way to your inbox.</span></li>
-                <li><i className="bi bi-box-seam"></i><span><b>We pack your order</b>You&apos;ll get a tracking number as soon as it ships.</span></li>
-                {cod
-                  ? <li><i className="bi bi-cash-coin"></i><span><b>Pay on delivery</b>Have {m(o.total_amount)} ready when your parcel arrives.</span></li>
-                  : <li><i className="bi bi-credit-card"></i><span><b>Payment received</b>Your payment of {m(o.total_amount)} is confirmed.</span></li>}
+                {steps.length ? steps.map((step, i) => (
+                  <li key={step}><i className={`bi ${STEP_ICONS[i % STEP_ICONS.length]}`}></i><span>{step}</span></li>
+                )) : (
+                  <>
+                    <li><i className="bi bi-envelope-check"></i><span><b>Confirmation email</b>Your order details are on their way to your inbox.</span></li>
+                    <li><i className="bi bi-box-seam"></i><span><b>We pack your order</b>You&apos;ll get a tracking number as soon as it ships.</span></li>
+                    {cod
+                      ? <li><i className="bi bi-cash-coin"></i><span><b>Pay on delivery</b>Have {m(o.total_amount)} ready when your parcel arrives.</span></li>
+                      : <li><i className="bi bi-credit-card"></i><span><b>Payment received</b>Your payment of {m(o.total_amount)} is confirmed.</span></li>}
+                  </>
+                )}
               </ol>
             </div>
           </div>

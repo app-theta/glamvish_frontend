@@ -467,6 +467,15 @@ img {
   transform: translateX(4px);
 }
 
+/* a main category heading in the Shop menu is a link too */
+.gv-mega h6 a {
+  color: inherit;
+}
+
+.gv-mega h6 a:hover {
+  color: var(--gv-primary-dark);
+}
+
 .gv-mega .tag {
   font-size: 9px;
   color: var(--gv-white);
@@ -971,6 +980,20 @@ img {
   color: var(--gv-white);
 }
 
+/* "Select options" (a variant product) is a link to the product page - the same bar as the button,
+   not the card's full-size picture link */
+.gv-card-media>a.gv-addcart {
+  display: block;
+  width: auto;
+  height: auto;
+  text-align: center;
+  color: var(--gv-dark);
+}
+
+.gv-card-media>a.gv-addcart:hover {
+  color: var(--gv-white);
+}
+
 .gv-card:hover .gv-actions {
   opacity: 1;
   transform: translate(-50%, -50%);
@@ -1036,12 +1059,14 @@ img {
 
 .gv-swatches {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
   margin-top: 12px;
 }
 
 .gv-swatches span {
+  flex: 0 0 auto;
   width: 17px;
   height: 17px;
   border-radius: 50%;
@@ -1705,6 +1730,82 @@ img {
 .gv-size button.active,
 .gv-size button:hover {
   border-color: var(--gv-dark);
+}
+
+/* product page: a variant product's shade / size pickers */
+.gv-variants {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0 4px;
+}
+
+.gv-variant-label {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: var(--gv-muted);
+}
+
+.gv-variant-label b {
+  color: var(--gv-dark);
+  font-weight: 500;
+}
+
+.gv-shades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gv-shades button {
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  position: relative;
+}
+
+.gv-shades button > span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+
+.gv-shades button:hover,
+.gv-shades button.active {
+  outline-color: var(--gv-dark);
+}
+
+.gv-variants .gv-size button {
+  min-width: 64px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+/* a sold-out option: still pickable (to see its price), crossed through */
+.gv-shades button.is-out > span {
+  opacity: .45;
+}
+
+.gv-shades button.is-out::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--gv-dark);
+  transform: rotate(45deg);
+}
+
+.gv-variants .gv-size button.is-out {
+  color: var(--gv-muted);
+  text-decoration: line-through;
 }
 
 .gv-check {
@@ -2912,8 +3013,40 @@ img {
   color: var(--gv-muted);
 }
 
-.gv-tags a:hover {
+.gv-tags a:hover,
+.gv-tags a.active,
+.gv-arrow-list a.active {
   color: var(--gv-dark);
+}
+
+.gv-tags a.active,
+.gv-arrow-list a.active {
+  font-weight: 500;
+}
+
+/* the blog list filtered by a category / tag */
+.gv-blog-filter {
+  margin-bottom: 24px;
+  font-size: 14px;
+  letter-spacing: .04em;
+}
+
+/* a blog post's video, under its text */
+.gv-article-video {
+  margin: 28px 0 0;
+}
+
+.gv-article-video .gv-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  z-index: 2;
+}
+
+.gv-article-video .gv-play:hover {
+  transform: translate(-50%, -50%) scale(1.1);
 }
 
 .gv-article {
@@ -3095,6 +3228,10 @@ img {
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin-top: 10px;
+}
+
+.gv-comment-row.gv-comment-row-2 {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 /* ---------- product details ---------- */
@@ -3947,7 +4084,8 @@ img {
     padding: 24px 16px;
   }
 
-  .gv-comment-row {
+  .gv-comment-row,
+  .gv-comment-row.gv-comment-row-2 {
     grid-template-columns: 1fr;
   }
 
@@ -5708,113 +5846,6 @@ img {
   }
 }
 
-/* ---------- address book ---------- */
-.gv-addr-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px;
-  align-items: start;
-}
-
-.gv-addr-card {
-  background: var(--gv-white);
-  padding: 28px;
-  border-top: 2px solid transparent;
-}
-
-.gv-addr-card.is-default {
-  border-top-color: var(--gv-primary-dark);
-}
-
-.gv-addr-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.gv-addr-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  font-weight: 500;
-  color: var(--gv-dark);
-}
-
-.gv-addr-label i {
-  color: var(--gv-primary-dark);
-  font-size: 16px;
-}
-
-.gv-addr-default {
-  display: none;
-  padding: 5px 10px;
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  font-weight: 500;
-  background: var(--gv-primary-soft);
-  color: var(--gv-status-review);
-}
-
-.gv-addr-card.is-default .gv-addr-default {
-  display: inline-block;
-}
-
-.gv-addr-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--gv-border);
-}
-
-.gv-addr-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: none;
-  padding: 4px 0;
-  font-size: 12px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  font-weight: 500;
-  color: var(--gv-text);
-  transition: color var(--gv-transition);
-}
-
-.gv-addr-actions button:hover {
-  color: var(--gv-primary-dark);
-}
-
-.gv-addr-actions button.danger:hover {
-  color: var(--gv-danger);
-}
-
-.gv-addr-card.is-default [data-addr-default] {
-  display: none;
-}
-
-.gv-addr-form {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--gv-border);
-}
-
-.gv-addr-form-title {
-  font-size: 14px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  font-weight: 500;
-  margin: 0;
-}
-
 @media (max-width:991px) {
   .gv-about {
     grid-template-columns: minmax(0, 1fr);
@@ -5832,10 +5863,6 @@ img {
   .gv-legal-toc {
     position: static;
   }
-
-  .gv-addr-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width:767px) {
@@ -5849,14 +5876,6 @@ img {
 
   .gv-order-meta div:nth-child(n + 3) {
     border-top: 1px solid var(--gv-border);
-  }
-
-  .gv-addr-grid {
-    gap: 18px;
-  }
-
-  .gv-addr-card {
-    padding: 22px 18px;
   }
 
   .gv-404 {

@@ -11,7 +11,10 @@ export const basic = {
   categories: () => get(`${F}/basic/category`),
   brands: () => get(`${F}/basic/brand`),
   colours: () => get(`${F}/basic/colour`),
+  attributes: () => get(`${F}/basic/attribute`),
   sliders: () => get(`${F}/basic/slider`),
+  // home page banners: { position: 'Header' | 'Bottom' } or both
+  banners: (params) => get(`${F}/basic/banners`, params),
   seoMeta: () => get(`${F}/basic/seo-meta`),
   featuredProducts: () => get(`${F}/basic/featured-products`),
   hotDeals: () => get(`${F}/basic/hot-deals`),
@@ -40,9 +43,16 @@ export const reels = {
 };
 
 export const content = {
+  // ?keyword= ?category= ?tag=
   blogs: (params) => get(`${F}/blogs`, params),
+  blogTaxonomy: () => get(`${F}/blogs/taxonomy`),
   blog: (slug) => get(`${F}/blogs/${encodeURIComponent(slug)}`),
+  // { name, email, comment, website: '' } - shows once the store approves it
+  blogComment: (slug, data) => postRaw(`${F}/blogs/${encodeURIComponent(slug)}/comments`, data),
   faqs: () => get(`${F}/faqs`),
+  team: () => get(`${F}/team`),
+  // 'about' | 'team'
+  page: (name) => get(`${F}/pages/${name}`),
   contact: (data) => post(`${F}/contact-us`, data),
   subscribe: (data) => post(`${F}/subscribe`, data),
 };
@@ -89,7 +99,8 @@ export const account = {
   cancelOrder: (orderId) => post(`${F}/orders/cancel/${orderId}`),
   invoice: (id) => get(`${F}/orders/download/${id}`),
   orderReturns: (orderId) => get(`${F}/orders/${orderId}/returns`),
-  requestReturn: (orderId, data) => post(`${F}/orders/${orderId}/returns`, data),
+  // { items: [{sale_product_id, quantity}], sale_return_reason_id, note, refund_to, images: File[] } - multipart when photos come along
+  requestReturn: (orderId, data) => (data?.images?.length ? postForm : post)(`${F}/orders/${orderId}/returns`, data),
   returnReasons: () => get(`${F}/return-reasons`),
   returns: (params) => get(`${F}/returns`, params),
   wishlist: () => get(`${F}/wishlist`),
@@ -97,7 +108,8 @@ export const account = {
   removeWishlist: (id) => del(`${F}/wishlist/delete/${id}`),
   reviews: () => get(`${F}/reviews`),
   deleteReview: (id) => del(`${F}/reviews/delete/${id}`),
-  deleteAccount: () => del(`${F}/account/delete`),
+  // { password, agree: true, reason, note } - a DELETE with a body
+  deleteAccount: (data) => del(`${F}/account/delete`, { data }),
 };
 
 export const chat = {

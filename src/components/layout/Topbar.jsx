@@ -2,7 +2,7 @@
 
 import { useBusiness } from '@/context/BusinessContext';
 import { useLang } from '@/context/LangContext';
-import { shortAddress, site, telHref, whatsappHref } from '@/lib/site';
+import { openingHours, shortAddress, telHref, whatsappHref } from '@/lib/site';
 
 export function SocialLinks({ info, x = false }) {
   const links = [
@@ -31,8 +31,8 @@ export default function Topbar() {
         <div className="info">
           {info?.phone ? <a href={telHref(info.phone)}><i className="bi bi-telephone"></i>{info.phone}</a> : null}
           {info?.email ? <a href={`mailto:${info.email}`}><i className="bi bi-envelope"></i>{info.email}</a> : null}
-          <span className="addr"><i className="bi bi-geo-alt"></i>{shortAddress(info)}</span>
-          <span className="hours"><i className="bi bi-clock"></i>{site.openingHours}</span>
+          {shortAddress(info) ? <span className="addr"><i className="bi bi-geo-alt"></i>{shortAddress(info)}</span> : null}
+          {openingHours(info) ? <span className="hours"><i className="bi bi-clock"></i>{openingHours(info)}</span> : null}
           {/* language switch - the label is set here, not by the translator */}
           <div className="dropdown" data-no-i18n="">
             <a href="#" className="dropdown-toggle" data-bs-toggle="dropdown" aria-label="Language" onClick={(e) => e.preventDefault()}>{lang === 'bn' ? 'বাংলা' : 'English'}</a>

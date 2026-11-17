@@ -19,9 +19,9 @@ const shortTime = (dt) => {
 };
 
 export const itemsCount = (o) => {
-  // the orders list endpoint sends no lines - nothing to count there
-  if (!Array.isArray(o?.products)) return '—';
-  const n = o.products.reduce((a, l) => a + Number(l.quantity || 0), 0);
+  // the orders list endpoint sends items_quantity instead of the lines
+  if (!Array.isArray(o?.products) && o?.items_quantity === undefined) return '—';
+  const n = Array.isArray(o?.products) ? o.products.reduce((a, l) => a + Number(l.quantity || 0), 0) : Number(o.items_quantity || 0);
   return `${n} item${n === 1 ? '' : 's'}`;
 };
 
@@ -29,12 +29,23 @@ export function StatusBadge({ status }) {
   return <span className={`gv-status ${statusClass(status)}`}>{statusLabel(status)}</span>;
 }
 
+/** Courier / tracking number / expected date - the store sets them on the order's shipment (admin > order). */
+export const shipmentOf = (order) => {
+  const s = order?.shipping_info || {};
+  const a = order?.shipping_address || {};
+  return {
+    carrier: s.carrier || a.courier_name || '',
+    tracking_number: s.tracking_number || a.tracking_number || '',
+    expected_delivery: s.expected_delivery || a.expected_delivery_date || '',
+  };
+};
+
 /** The four-step progress bar (.gv-track). */
 export function TrackSteps({ order }) {
   if (order?.sale_status === 'Cancelled') return null;
   const reached = STEPS.findIndex(([s]) => s === order?.sale_status);
   const acts = order?.status_activities || [];
-  const expected = order?.shipping_info?.expected_delivery;
+  const expected = shipmentOf(order).expected_delivery;
   return (
     <ol className="gv-track">
       {STEPS.map(([status, label, icon], i) => {
@@ -55,9 +66,9 @@ export function TrackSteps({ order }) {
 
 /** Carrier / tracking / expected delivery (.gv-od-ship). */
 export function ShipInfo({ order, children, showTo = false }) {
-  const s = order?.shipping_info || {};
+  const s = shipmentOf(order);
   const a = order?.shipping_address || {};
-  if (!s.carrier && !s.tracking_number && !showTo) return children ? <div className="gv-od-ship">{children}</div> : null;
+  if (!s.carrier && !s.tracking_number && !s.expected_delivery && !showTo) return children ? <div className="gv-od-ship">{children}</div> : null;
   return (
     <div className="gv-od-ship">
       {s.carrier ? <span><small>Carrier</small>{s.carrier}</span> : null}
@@ -96,7 +107,8 @@ export function TrackItems({ order, symbol }) {
 export function History({ order }) {
   const rows = order?.tracking_history?.length
     ? order.tracking_history
-    : [...(order?.status_activities || [])].reverse().map((a) => ({ title: statusLabel(a.status), place: a.note || '', time: shortTime(a.date_time) }));
+    // newest first, whatever order the API sent them in
+    : [...(order?.status_activities || [])].sort((x, y) => String(y.date_time).localeCompare(String(x.date_time))).map((a) => ({ title: statusLabel(a.status), place: a.note || '', time: shortTime(a.date_time) }));
   return (
     <ol className="gv-history">
       {rows.map((r, i) => (

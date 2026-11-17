@@ -65,13 +65,20 @@ export const del = (url, config = {}) => request({ method: 'delete', url, ...con
 /** Full envelope, for endpoints where `message` matters (checkout, coupon). */
 export const postRaw = (url, data) => envelope({ method: 'post', url, data });
 
-/** multipart/form-data (file uploads: avatar, chat attachment). `data` is a plain object; File values are sent as files. */
+/** Puts a value in a FormData the way Laravel reads it: arrays / objects as key[0][field], files as files. */
+function appendForm(form, key, value) {
+  if (value === undefined || value === null || value === '') return;
+  if (typeof File !== 'undefined' && value instanceof Blob) { form.append(key, value); return; }
+  if (Array.isArray(value)) { value.forEach((v, i) => appendForm(form, `${key}[${i}]`, v)); return; }
+  if (typeof value === 'object') { Object.entries(value).forEach(([k, v]) => appendForm(form, `${key}[${k}]`, v)); return; }
+  form.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
+}
+
+/** multipart/form-data (file uploads: avatar, chat attachment, return photos). `data` is a plain object -
+    nested arrays / objects and File values are sent the way Laravel reads them. */
 export function postForm(url, data, config = {}) {
   const form = new FormData();
-  Object.entries(data || {}).forEach(([k, v]) => {
-    if (v === undefined || v === null || v === '') return;
-    form.append(k, v);
-  });
+  Object.entries(data || {}).forEach(([k, v]) => appendForm(form, k, v));
   // without this header axios would turn the FormData back into JSON
   return request({ method: 'post', url, data: form, ...config, headers: { ...(config.headers || {}), 'Content-Type': 'multipart/form-data' } });
 }

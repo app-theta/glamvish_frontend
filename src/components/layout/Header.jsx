@@ -12,18 +12,8 @@ import HeaderSearch from './HeaderSearch';
 import AccountMenu from './AccountMenu';
 import { logoSrc } from '@/utils/images';
 
-// the design's demo menu columns (every link goes to the shop)
-const SHOP_LAYOUT = [
-  ['3 Per Row'], ['4 Per Row'], ['With Sidebar'], ['Compact', 'Hot', '#d1352b'], ['2 Per Row (Mobile)'],
-  ['Sidebar Cart', 'New', '#5aa469', '/cart'],
-];
-const PRODUCT_LAYOUT = ['Layout 1', 'Layout 2', 'Image Zoom', 'Video & Wide Tabs', 'Bought Together'];
-const PRODUCT_TYPE = ['Simple Product', 'Grouped Product', 'Variable Product'];
-const CAPACITY = ['30 mL', '40 mL', '50 mL'];
-
 export const PAGES = [
   ['Our Team', '/team'], ['FAQ', '/faq'], ['Track Order', '/track-order'], ['Blog', '/blog'],
-  ['Blog Details', '/blog/new-trends-in-2026'], ['Product Details', '/product/bodifying-shampoo'],
   ['Login', '/login'], ['Register', '/register'], ['Cart', '/cart'], ['Checkout', '/checkout'],
 ];
 
@@ -35,7 +25,9 @@ const catBySlug = (cats, slug) => cats.find((c) => c.slug === slug);
 
 export default function Header({ megaProducts = [] }) {
   const pathname = usePathname();
-  const { info, categories, brands, features } = useBusiness();
+  const { info, categories, brands, attributes, features } = useBusiness();
+  // the first attribute group (e.g. Capacity) under the brands, as in the design
+  const attrGroup = attributes?.[0];
   const { count } = useCart();
   const wish = useWishlist();
   const [scrolled, setScrolled] = useState(false);
@@ -49,6 +41,11 @@ export default function Header({ megaProducts = [] }) {
 
   const active = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href)) ? 'active' : undefined;
   const topCats = categories.filter((c) => !c.parent_id);
+  // sub-categories by their parent's id, in the admin's order
+  const subCats = categories.reduce((acc, c) => {
+    if (c.parent_id) (acc[c.parent_id] ||= []).push(c);
+    return acc;
+  }, {});
   const skincare = catBySlug(categories, 'skincare');
   const beauty = catBySlug(categories, 'beauty');
 
@@ -62,34 +59,20 @@ export default function Header({ megaProducts = [] }) {
           <li><Link href="/" className={active('/')}>Home</Link></li>
           <li>
             <Link href="/shop" className={active('/shop')}>Shop</Link>
+            {/* admin > Categories: each main category with its sub-categories */}
             <div className="gv-mega">
-              <div className="row">
-                <div className="col-3">
-                  <h6>Shop Layout</h6>
-                  <ul>
-                    {SHOP_LAYOUT.map(([label, tag, color, href]) => (
-                      <li key={label}><Link href={href || '/shop'}>{label}{tag ? <span className="tag" style={{ background: color }}>{tag}</span> : null}</Link></li>
-                    ))}
-                  </ul>
+              {topCats.length ? (
+                <div className="row">
+                  {topCats.map((c) => (
+                    <div className="col-4" key={c.id}>
+                      <h6><Link href={catHref(c)}>{c.name}</Link></h6>
+                      <ul>
+                        {(subCats[c.id] || []).map((s) => <li key={s.id}><Link href={catHref(s)}>{s.name}</Link></li>)}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
-                <div className="col-3">
-                  <h6>Product Layout</h6>
-                  <ul>{PRODUCT_LAYOUT.map((l) => <li key={l}><Link href="/shop">{l}</Link></li>)}</ul>
-                </div>
-                <div className="col-3">
-                  <h6>Product Type</h6>
-                  <ul>{PRODUCT_TYPE.map((l) => <li key={l}><Link href="/shop">{l}</Link></li>)}</ul>
-                  <h6>Pagination</h6>
-                  <ul>
-                    <li><Link href="/shop">Load More</Link></li>
-                    <li><Link href="/shop">Infinity</Link></li>
-                  </ul>
-                </div>
-                <div className="col-3">
-                  <h6>Categories</h6>
-                  <ul>{topCats.map((c) => <li key={c.id}><Link href={catHref(c)}>{c.name}</Link></li>)}</ul>
-                </div>
-              </div>
+              ) : <p className="gv-nodata">No data found</p>}
             </div>
           </li>
           <li className="has-drop">
@@ -119,8 +102,12 @@ export default function Header({ megaProducts = [] }) {
                 <div style={{ padding: '34px', minWidth: '240px' }}>
                   <h6>Brands</h6>
                   <ul>{brands.map((b) => <li key={b.id}><Link href={brandHref(b)}>{b.name}</Link></li>)}</ul>
-                  <h6>Capacity</h6>
-                  <ul className="mb-0">{CAPACITY.map((c) => <li key={c}><Link href={`/shop?capacity=${encodeURIComponent(c)}`}>{c}</Link></li>)}</ul>
+                  {attrGroup?.values?.length ? (
+                    <>
+                      <h6>{attrGroup.name}</h6>
+                      <ul className="mb-0">{attrGroup.values.map((v) => <li key={v.id}><Link href={`/shop?attr=${v.id}`}>{v.name}</Link></li>)}</ul>
+                    </>
+                  ) : null}
                 </div>
                 <div className="gv-mega-products flex-grow-1">
                   {megaProducts.slice(0, 3).map((p) => <ProductCard key={p.id} product={p} />)}

@@ -7,12 +7,10 @@ import { products as productsApi } from '@/api/endpoints';
 import { useBusiness } from '@/context/BusinessContext';
 import ProductCard from '@/components/product/ProductCard';
 import { offcanvas } from '@/lib/ui';
-import { DEFAULT_BOUNDS, SORTS, apiParams, readShopQuery, shopHref } from '@/utils/shopQuery';
-
-const CAPACITIES = ['30 mL', '40 mL', '50 mL'];
+import { DEFAULT_BOUNDS, SORTS, apiParams, readShopQuery, shopHref, toggle } from '@/utils/shopQuery';
 
 /** One filter panel (sidebar and the mobile offcanvas show the same one). */
-function Filters({ state, go, categories, brands, colours, symbol }) {
+function Filters({ state, go, categories, brands, colours, attributes, symbol }) {
   const { min: lo, max: hi } = state.bounds;
   const [range, setRange] = useState([state.min, state.max]);
   useEffect(() => { setRange([state.min, state.max]); }, [state.min, state.max]);
@@ -40,37 +38,48 @@ function Filters({ state, go, categories, brands, colours, symbol }) {
         <div className="small text-muted mb-4">Price: {symbol}{a} — {symbol}{b}</div>
         <button className="btn-gv w-100 py-2" style={{ fontSize: '11px' }} onClick={() => { go({ min: a, max: b }); offcanvas('filterCanvas')?.hide(); }}>Filter</button>
       </div>
-      <div className="gv-widget">
-        <h5>Color</h5>
-        <div className="gv-swatches justify-content-start" style={{ gap: '14px' }}>
-          {colours.map((c) => (
-            <span key={c.id} role="button" tabIndex={0} aria-label={c.name} title={c.name}
-              style={{ background: c.colour_code, width: '22px', height: '22px', outlineColor: state.colour === c.colour_code ? 'var(--gv-dark)' : undefined }}
-              onClick={() => go({ colour: state.colour === c.colour_code ? '' : c.colour_code })}
-              onKeyDown={(e) => { if (e.key === 'Enter') go({ colour: state.colour === c.colour_code ? '' : c.colour_code }); }}></span>
-          ))}
+      {colours.length ? (
+        <div className="gv-widget">
+          <h5>Color</h5>
+          <div className="gv-swatches justify-content-start" style={{ gap: '14px' }}>
+            {colours.map((c) => {
+              const on = state.colours.includes(String(c.id));
+              return (
+                <span key={c.id} role="checkbox" aria-checked={on} tabIndex={0} aria-label={c.name} title={c.name}
+                  style={{ background: c.colour_code, width: '22px', height: '22px', outlineColor: on ? 'var(--gv-dark)' : undefined }}
+                  onClick={() => go({ colours: toggle(state.colours, c.id) })}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go({ colours: toggle(state.colours, c.id) }); } }}></span>
+              );
+            })}
+          </div>
         </div>
-      </div>
-      <div className="gv-widget">
-        <h5>Capacity</h5>
-        <div className="gv-size">
-          {CAPACITIES.map((c) => (
-            <button key={c} className={state.capacity === c ? 'active' : undefined} onClick={() => go({ capacity: state.capacity === c ? '' : c })}>{c}</button>
-          ))}
+      ) : null}
+      {/* admin > Attributes: one block per group (Capacity, Size...) */}
+      {attributes.map((group) => (
+        <div className="gv-widget" key={group.id}>
+          <h5>{group.name}</h5>
+          <div className="gv-size">
+            {(group.values || []).map((v) => {
+              const on = state.attrs.includes(String(v.id));
+              return <button key={v.id} type="button" className={on ? 'active' : undefined} aria-pressed={on} onClick={() => go({ attrs: toggle(state.attrs, v.id) })}>{v.name}</button>;
+            })}
+          </div>
         </div>
-      </div>
-      <div className="gv-widget">
-        <h5>Brand</h5>
-        <ul>
-          {brands.map((br) => (
-            <li key={br.id}>
-              <label className="gv-check">
-                <input type="checkbox" checked={state.brand === br.slug} onChange={(e) => go({ brand: e.target.checked ? br.slug : '' })} /> {br.name}
-              </label>
-            </li>
-          ))}
-        </ul>
-      </div>
+      ))}
+      {brands.length ? (
+        <div className="gv-widget">
+          <h5>Brand</h5>
+          <ul>
+            {brands.map((br) => (
+              <li key={br.id}>
+                <label className="gv-check">
+                  <input type="checkbox" checked={state.brands.includes(br.slug)} onChange={() => go({ brands: toggle(state.brands, br.slug) })} /> {br.name}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -94,7 +103,7 @@ function Pagination({ meta, state }) {
 export default function Shop({ initial, bounds = DEFAULT_BOUNDS }) {
   const router = useRouter();
   const sp = useSearchParams();
-  const { categories, brands, colours, currencySymbol } = useBusiness();
+  const { categories, brands, colours, attributes, currencySymbol } = useBusiness();
   const state = useMemo(() => readShopQuery(sp, bounds), [sp, bounds]);
   const [result, setResult] = useState(initial);
   const [loading, setLoading] = useState(false);
@@ -119,7 +128,7 @@ export default function Shop({ initial, bounds = DEFAULT_BOUNDS }) {
   const total = Number(meta.total ?? list.length);
   const from = Number(meta.from || (list.length ? 1 : 0));
   const to = Number(meta.to || list.length);
-  const filterProps = { state, go, categories, brands, colours, symbol: currencySymbol };
+  const filterProps = { state, go, categories, brands, colours, attributes: attributes || [], symbol: currencySymbol };
 
   return (
     <>

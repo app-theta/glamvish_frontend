@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useBusiness } from '@/context/BusinessContext';
 import { useProductActions } from '@/hooks/useProductActions';
-import { inStock, priceParts, productBadges, productColours, productImage, productUrl, stars } from '@/utils/product';
+import { hasVariants, inStock, priceParts, productBadges, productImage, productUrl, stars } from '@/utils/product';
 
 /**
  * One product card (.gv-card), exactly the design's markup.
@@ -19,7 +19,6 @@ export default function ProductCard({ product: p, className = '', onRemove }) {
   const wished = isWished(p.id);
   const rating = Number(p.average_rating || 0);
   const s = stars(rating);
-  const colours = productColours(p);
 
   return (
     <div className={`gv-card${className ? ` ${className}` : ''}`} data-id={p.id}>
@@ -40,16 +39,16 @@ export default function ProductCard({ product: p, className = '', onRemove }) {
             </button>
           ) : null}
         </div>
-        {!oos ? <button type="button" className="gv-addcart" onClick={() => addToCart(p)}>+ Add to cart</button> : null}
+        {/* a shade / size has to be picked first - that happens on the product page */}
+        {!oos ? (hasVariants(p)
+          ? <Link href={url} className="gv-addcart">Select options</Link>
+          : <button type="button" className="gv-addcart" onClick={() => addToCart(p)}>+ Add to cart</button>) : null}
       </div>
       <div className="gv-card-body">
         <h3 className="gv-card-title"><Link href={url}>{p.name}</Link></h3>
         {p.short_description ? <p className="gv-card-desc">{p.short_description}</p> : null}
         {rating > 0 ? <div className="gv-stars">{s.full}{s.empty ? <span style={{ opacity: '.3' }}>{s.empty}</span> : null}</div> : null}
         <div className="gv-price">{price.old ? <del>{price.old}</del> : null}{price.text}</div>
-        {colours.length ? (
-          <div className="gv-swatches">{colours.map((c) => <span key={c} style={{ background: c }}></span>)}</div>
-        ) : null}
         {onRemove ? (
           <button type="button" className="gv-wish-remove" onClick={() => onRemove(p)}><i className="bi bi-trash3"></i>Remove</button>
         ) : null}

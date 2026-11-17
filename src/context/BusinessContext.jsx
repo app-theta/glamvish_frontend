@@ -108,7 +108,11 @@ function readBundle(bundle) {
     categories: asList(bundle?.categoryLists),
     brands: asList(bundle?.brandLists),
     colours: asList(bundle?.colourLists),
+    // the shop's attribute filters: [{ id, name: 'Capacity', values: [{ id, name: '30 mL' }] }]
+    attributes: asList(bundle?.attributeLists),
     sliders: asList(bundle?.sliderLists),
+    // home page banners: [{ id, position: 'Header' | 'Bottom', title, subtitle, image, url }]
+    banners: asList(bundle?.bannerLists),
     seoMeta: bundle?.seoMetaInfos || null,
   };
 }

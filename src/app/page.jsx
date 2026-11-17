@@ -33,7 +33,8 @@ export default async function HomePage() {
   return (
     <Home
       name={name}
-      sliders={bundle?.sliderLists || []}
+      info={bundle?.business || {}}
+      banners={bundle?.bannerLists || []}
       categories={categories}
       features={features}
       topProducts={top?.data || []}

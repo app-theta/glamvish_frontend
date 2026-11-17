@@ -9,13 +9,15 @@ import OrderSuccess from './OrderSuccess';
 
 /**
  * Where the backend sends the customer after an online payment (bKash, Nagad, SSLCommerz, AamarPay,
- * Stripe, PayPal): /order/success?order=<unique_code>&message=… or /order/cancel?order=…&message=…
+ * Stripe, PayPal): /order/success?order=<unique_code>&token=<signed>&message=… or /order/cancel?order=…&message=…
  * (redirectToFrontendAfterPayment in the Laravel helpers).
  */
 export default function PaymentReturn({ status }) {
   const sp = useSearchParams();
   const code = sp.get('order') || '';
   const message = sp.get('message') || '';
+  // signed by the backend on the return link: opens the order without asking for the phone
+  const token = sp.get('token') || '';
   const { clear } = useCart();
   const [order, setOrder] = useState(undefined);
 
@@ -25,7 +27,7 @@ export default function PaymentReturn({ status }) {
     clear();
     let alive = true;
     if (!code) { setOrder(null); return undefined; }
-    ordersApi.track({ unique_code: code })
+    ordersApi.track({ unique_code: code, token })
       .then((res) => { if (alive) setOrder(res?.order || null); })
       .catch(() => { if (alive) setOrder(null); });
     return () => { alive = false; };
@@ -53,7 +55,7 @@ export default function PaymentReturn({ status }) {
           ) : null}
           <div className="gv-dash-actions justify-content-center">
             <Link href="/checkout" className="btn-gv btn-gv-dark"><i className="bi bi-arrow-repeat"></i>Try again</Link>
-            {code ? <Link href={`/track-order?order=${encodeURIComponent(code)}`} className="btn-gv"><i className="bi bi-truck"></i>Track your order</Link> : null}
+            {code ? <Link href={`/track-order?order=${encodeURIComponent(code)}${token ? `&token=${encodeURIComponent(token)}` : ''}`} className="btn-gv"><i className="bi bi-truck"></i>Track your order</Link> : null}
             <Link href="/contact" className="btn-gv">Contact us</Link>
           </div>
         </div>

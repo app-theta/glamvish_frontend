@@ -11,11 +11,10 @@ import { useToast } from '@/context/ToastContext';
 import { useApi } from '@/hooks/useApi';
 import { PasswordInput } from '@/views/Auth';
 import { StatusBadge } from '@/components/account/OrderParts';
-import { site } from '@/lib/site';
+import { openingHours } from '@/lib/site';
 import { fullName, initials } from '@/utils/format';
 import { money, productImage } from '@/utils/product';
 import { isPlaceholder } from '@/utils/images';
-import { readJson } from '@/lib/storage';
 import { connectChat } from '@/lib/realtime';
 
 /* ---------- profile & password ---------- */
@@ -41,14 +40,14 @@ export function Profile() {
 
   useEffect(() => {
     if (!customer) return;
-    // address / city / country: the saved ones, else the address book's default to start from
-    const book = readJson('gv_addresses', [])[0] || {};
     setF((cur) => ({
       ...cur,
       first_name: customer.first_name || '', last_name: customer.last_name || '', email: customer.email || '', phone: customer.phone || '', gender: customer.gender || '',
-      address: customer.address || cur.address || book.street || '',
-      city: customer.city || cur.city || book.city || '',
-      country: customer.country || cur.country || book.country || '',
+      address: customer.address || cur.address || '',
+      city: customer.city || cur.city || '',
+      country: customer.country || cur.country || '',
+      birth: customer.date_of_birth || cur.birth || '',
+      news: customer.newsletter ?? cur.news,
     }));
   }, [customer]);
 
@@ -67,6 +66,8 @@ export function Profile() {
         address: f.address,
         city: f.city,
         country: f.country,
+        date_of_birth: f.birth || undefined,
+        newsletter: !!f.news,
         avatar: avatar?.file,
       });
       if (updated?.id) updateCustomer(updated);
@@ -157,7 +158,7 @@ export function Profile() {
               {[...new Set([...PROFILE_COUNTRIES, f.country].filter(Boolean))].map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
-          <div className="col-sm-6"><label htmlFor="pfBirth">Date of birth</label><input id="pfBirth" type="date" className="form-control" autoComplete="bday" value={f.birth} onChange={set('birth')} /></div>
+          <div className="col-sm-6"><label htmlFor="pfBirth">Date of birth</label><input id="pfBirth" type="date" className="form-control" autoComplete="bday" max={new Date(Date.now() - 864e5).toISOString().slice(0, 10)} value={f.birth} onChange={set('birth')} /></div>
           <div className="col-sm-6"><label htmlFor="pfGender">Gender</label>
             <select id="pfGender" className="form-select" value={f.gender || 'Prefer not to say'} onChange={set('gender')}>
               <option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option>
@@ -203,8 +204,15 @@ export function DeleteAccount() {
     e.preventDefault();
     if (!e.currentTarget.checkValidity()) { setValidated(true); toast('Please fill the required fields'); return; }
     setBusy(true);
+    const form = new FormData(e.currentTarget);
     try {
-      await account.deleteAccount();
+      // the backend checks the password and the ticked box itself
+      await account.deleteAccount({
+        password: form.get('password'),
+        agree: form.get('agree') ? 1 : 0,
+        reason: form.get('reason') || undefined,
+        note: String(form.get('note') || '').trim() || undefined,
+      });
       await logout();
       toast('Your account has been deleted');
       router.push('/');
@@ -224,8 +232,8 @@ export function DeleteAccount() {
         </div>
         <p className="mb-3">When you delete your account:</p>
         <ul className="gv-check-list">
-          <li><i className="bi bi-x-circle"></i><span>Your profile, saved addresses and wishlist are removed.</span></li>
-          <li><i className="bi bi-x-circle"></i><span>Your order history and any unused cashback points are lost.</span></li>
+          <li><i className="bi bi-x-circle"></i><span>Your profile and wishlist are removed.</span></li>
+          <li><i className="bi bi-x-circle"></i><span>You can no longer see your order history.</span></li>
           <li><i className="bi bi-x-circle"></i><span>You will be signed out on all devices.</span></li>
           <li><i className="bi bi-info-circle"></i><span>Orders that are still in progress{open ? <> (like <Link href={`/account/orders/${open.id}`} className="gv-link">#{open.invoice_no}</Link>)</> : null} must be delivered or cancelled first.</span></li>
         </ul>
@@ -234,7 +242,7 @@ export function DeleteAccount() {
         <h2 className="gv-dash-title">Confirm deletion</h2>
         <form className={`row g-3 gv-form${validated ? ' was-validated' : ''}`} noValidate onSubmit={submit}>
           <div className="col-sm-6"><label htmlFor="delReason">Reason for leaving *</label>
-            <select id="delReason" className="form-select" required defaultValue="">
+            <select id="delReason" name="reason" className="form-select" required defaultValue="">
               <option value="">Select a reason</option>
               <option>I don&apos;t shop here any more</option>
               <option>I have another account</option>
@@ -245,10 +253,10 @@ export function DeleteAccount() {
           </div>
           <input type="email" name="username" autoComplete="username" value={customer?.email || ''} readOnly hidden />
           <div className="col-sm-6"><label htmlFor="delPass">Your password *</label>
-            <PasswordInput id="delPass" autoComplete="current-password" required defaultValue="" />
+            <PasswordInput id="delPass" name="password" autoComplete="current-password" required defaultValue="" />
           </div>
-          <div className="col-12"><label htmlFor="delNote">Anything we could do better? (optional)</label><textarea id="delNote" className="form-control" rows="4"></textarea></div>
-          <div className="col-12"><label className="gv-check"><input type="checkbox" required /> I understand that my account and data will be permanently deleted.</label></div>
+          <div className="col-12"><label htmlFor="delNote">Anything we could do better? (optional)</label><textarea id="delNote" name="note" className="form-control" rows="4" maxLength={500}></textarea></div>
+          <div className="col-12"><label className="gv-check"><input type="checkbox" name="agree" required /> I understand that my account and data will be permanently deleted.</label></div>
           <div className="col-12 gv-dash-actions">
             <button type="submit" className="btn-gv btn-gv-danger" disabled={busy}><i className="bi bi-trash3"></i>Delete my account</button>
             <Link href="/account" className="btn-gv">Cancel</Link>
@@ -417,9 +425,11 @@ export function Chat() {
           <button type="submit" className="gv-chat-btn send" aria-label="Send message" disabled={sending}><i className="bi bi-send"></i></button>
         </form>
       </div>
-      <p className="text-muted small mb-0">Live chat is available from {site.openingHours}. Outside these hours, email us at{' '}
-        <a href={`mailto:${info?.email}`} className="gv-link">{info?.email}</a>.
-      </p>
+      {openingHours(info) ? (
+        <p className="text-muted small mb-0">Live chat is available from {openingHours(info)}.{info?.email ? <> Outside these hours, email us at{' '}
+          <a href={`mailto:${info.email}`} className="gv-link">{info.email}</a>.</> : null}
+        </p>
+      ) : null}
     </>
   );
 }

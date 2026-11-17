@@ -6,12 +6,12 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useShell } from '@/context/ShellContext';
 import { openSideCart } from '@/lib/ui';
-import { shortAddress, site } from '@/lib/site';
+import { openingHours, shortAddress } from '@/lib/site';
 import { SocialLinks } from './Topbar';
 import { brandHref, catHref } from './Header';
 
 const M_PAGES = [
-  ['Our Team', '/team'], ['FAQ', '/faq'], ['Track Order', '/track-order'], ['Blog Details', '/blog/new-trends-in-2026'],
+  ['Our Team', '/team'], ['FAQ', '/faq'], ['Track Order', '/track-order'],
   ['Login', '/login'], ['Register', '/register'], ['Cart', '/cart'], ['Checkout', '/checkout'],
 ];
 
@@ -62,8 +62,8 @@ export default function MobileMenu() {
         <ul className="gv-minfo">
           {info?.phone ? <li><i className="bi bi-telephone"></i>{info.phone}</li> : null}
           {info?.email ? <li><i className="bi bi-envelope"></i>{info.email}</li> : null}
-          <li><i className="bi bi-geo-alt"></i>{shortAddress(info)}</li>
-          <li><i className="bi bi-clock"></i>{site.openingHours}</li>
+          {shortAddress(info) ? <li><i className="bi bi-geo-alt"></i>{shortAddress(info)}</li> : null}
+          {openingHours(info) ? <li><i className="bi bi-clock"></i>{openingHours(info)}</li> : null}
         </ul>
         <div className="gv-msocial"><SocialLinks info={info} /></div>
         <div className="gv-micons mt-auto">

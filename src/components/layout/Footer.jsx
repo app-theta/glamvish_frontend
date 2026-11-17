@@ -6,7 +6,8 @@ import { content } from '@/api/endpoints';
 import { parseApiError } from '@/api/errors';
 import { useBusiness } from '@/context/BusinessContext';
 import { useToast } from '@/context/ToastContext';
-import { shortAddress, site } from '@/lib/site';
+import { openingHours, shortAddress, site } from '@/lib/site';
+import { shownPolicies } from '@/lib/policies';
 import { SocialLinks } from './Topbar';
 import { logoSrc } from '@/utils/images';
 
@@ -66,9 +67,9 @@ export default function Footer() {
         <div className="gv-footer-grid">
           <ul className="gv-footer-contact">
             {info?.phone ? <li><i className="bi bi-telephone"></i>{info.phone}</li> : null}
-            <li><i className="bi bi-geo-alt"></i>{shortAddress(info)}</li>
+            {shortAddress(info) ? <li><i className="bi bi-geo-alt"></i>{shortAddress(info)}</li> : null}
             {info?.email ? <li><i className="bi bi-envelope"></i>{info.email}</li> : null}
-            <li><i className="bi bi-clock"></i>{site.openingHours}</li>
+            {openingHours(info) ? <li><i className="bi bi-clock"></i>{openingHours(info)}</li> : null}
           </ul>
           <div className="text-center">
             <Link href="/" className="gv-logo">
@@ -83,8 +84,7 @@ export default function Footer() {
         <div className="gv-footer-bottom">
           <span>© {new Date().getFullYear()} {name.toUpperCase()}. All rights reserved. Designed &amp; Developed by Ulterious Technologies</span>
           <ul>
-            <li><Link href="/privacy">Privacy Policy</Link></li>
-            <li><Link href="/terms">Terms</Link></li>
+            {shownPolicies(info).map((p) => <li key={p.path}><Link href={p.path}>{p.footer}</Link></li>)}
             <li><Link href="/faq">FAQ</Link></li>
           </ul>
         </div>

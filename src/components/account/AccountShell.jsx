@@ -14,7 +14,6 @@ const MENU = [
   ['/account/orders', 'bi-box-seam', 'Orders'],
   ['/account/returns', 'bi-arrow-counterclockwise', 'Returns'],
   ['/account/wishlist', 'bi-heart', 'Wishlist', 'user_wishlist'],
-  ['/account/addresses', 'bi-geo-alt', 'Addresses'],
   ['/account/profile', 'bi-person', 'Profile & password'],
   ['/account/chat', 'bi-chat-dots', 'Live chat', 'customer_live_chat'],
   ['/account/delete', 'bi-trash3', 'Delete account', null, 'danger'],

@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageHead from '@/components/common/PageHead';
 import BlogSidebar from '@/components/blog/BlogSidebar';
-import { BlogGallery, CommentForm } from '@/components/blog/BlogParts';
-import { blogHref } from '@/utils/blog';
+import { BlogGallery, CommentForm, CommentList } from '@/components/blog/BlogParts';
+import { blogFilterHref, blogHref } from '@/utils/blog';
 import { SocialLinks } from '@/components/layout/Topbar';
 import { api, getBlog } from '@/lib/api-server.js';
+import { youtubeId } from '@/lib/site';
 import { JsonLd, absolute, articleLd, excerpt, pageMetadata, siteInfo } from '@/lib/seo.jsx';
 import { longDate } from '@/utils/format';
 import { shareLinks } from '@/utils/share';
@@ -30,7 +31,10 @@ export default async function BlogPostPage({ params }) {
   const { slug } = await params;
   const { post } = await getBlog(slug);
   if (!post) notFound();
-  const [{ name, business }, latest] = await Promise.all([siteInfo(), api.blogs({ per_page: 30 })]);
+  const [{ name, business }, latest, taxonomy] = await Promise.all([siteInfo(), api.blogs({ per_page: 30 }), api.blogTaxonomy()]);
+  // the writer (admin user who added the post), else the store
+  const author = typeof post.author === 'object' && post.author ? post.author : { name: post.author || name, avatar: null };
+  const video = youtubeId(post.video_url || post.video);
   const all = latest?.data || [];
   const idx = all.findIndex((b) => b.slug === post.slug);
   const prev = idx >= 0 ? all[idx + 1] : null;
@@ -50,16 +54,22 @@ export default async function BlogPostPage({ params }) {
               <BlogGallery images={images} alt={post.title} className="gv-article-gallery" pagination />
               <div className="gv-article-body">
                 <div className="gv-article-meta">
-                  <span>By {name}</span>
+                  <span>By {author.name}</span>
                   <span><time dateTime={post.published_at}>{longDate(post.published_at)}</time></span>
                   {post.categories?.length ? (
-                    <span>{post.categories.map((c, i) => <Fragment key={c}>{i ? ', ' : ''}<Link href="/blog">{c}</Link></Fragment>)}</span>
+                    <span>{post.categories.map((c, i) => <Fragment key={c}>{i ? ', ' : ''}<Link href={blogFilterHref('category', c)}>{c}</Link></Fragment>)}</span>
                   ) : null}
                 </div>
                 {/* the post's HTML (admin editor) - styled like the design's article paragraphs */}
                 <div className="gv-article-content" dangerouslySetInnerHTML={{ __html: post.description || '' }} />
+                {video ? (
+                  <div className="gv-post-media gv-article-video">
+                    <span className="gv-img-box"><img src={`https://img.youtube.com/vi/${video}/hqdefault.jpg`} alt={`${post.title} — video`} loading="lazy" data-ph="" /></span>
+                    <button className="gv-play" data-bs-toggle="modal" data-bs-target="#videoModal" data-video={video} aria-label="Play video"><i className="bi bi-play-fill"></i></button>
+                  </div>
+                ) : null}
                 <div className="gv-article-foot">
-                  <div className="gv-post-cats mb-0">{(post.tags || []).map((t) => <Link key={t} href="/blog">{t}</Link>)}</div>
+                  <div className="gv-post-cats mb-0">{(post.tags || []).map((t) => <Link key={t} href={blogFilterHref('tag', t)}>{t}</Link>)}</div>
                   <div className="gv-share mt-0">SHARE POST:{' '}
                     <a href={share.facebook} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"><i className="bi bi-facebook"></i></a>
                     <a href={share.x} target="_blank" rel="noopener noreferrer" aria-label="Share on X"><i className="bi bi-twitter-x"></i></a>
@@ -74,19 +84,18 @@ export default async function BlogPostPage({ params }) {
               {next ? <Link href={blogHref(next)}>{next.title} <i className="bi bi-chevron-right"></i></Link> : <span />}
             </nav>
             <div className="gv-author">
-              <div className="gv-author-img"><img src="/assets/images/brand/luchiana_brand_1.jpg" alt="Author" loading="lazy" data-ph="" /></div>
+              {author.avatar ? <div className="gv-author-img"><img src={author.avatar} alt={author.name} loading="lazy" data-ph="" /></div> : null}
               <div>
                 <small>Author</small>
-                <h4>{name}</h4>
-                <p>Our editors share honest reviews, tutorials and the latest from the beauty world — written by makeup
-                  artists and skincare experts.</p>
+                <h4>{author.name}</h4>
                 <div className="gv-team-social justify-content-start"><SocialLinks info={business} /></div>
               </div>
             </div>
+            <CommentList comments={post.comments || []} />
             <h3 className="gv-comment-title">Post a comment</h3>
-            <CommentForm />
+            <CommentForm slug={post.slug} />
           </div>
-          <BlogSidebar posts={all.slice(0, 6)} />
+          <BlogSidebar posts={all.slice(0, 6)} taxonomy={taxonomy} />
         </div>
       </main>
     </>

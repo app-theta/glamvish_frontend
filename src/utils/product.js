@@ -28,12 +28,8 @@ export function productPrice(p, barcode) {
   const pay = num(first.discount_selling_amount ?? first.selling_amount);
   const isRange = list.length > 1 && min !== max;
   const old = !isRange && sell > pay ? sell : null;
-  let discountPct = 0;
-  if (String(first.discount_type || '').toLowerCase().startsWith('percent') && num(first.discount_value) > 0) {
-    discountPct = Math.round(num(first.discount_value));
-  } else if (sell > pay) {
-    discountPct = Math.round(((sell - pay) / sell) * 100);
-  }
+  // from the price actually paid - a running campaign's price is lower than the product's own discount
+  const discountPct = sell > pay ? Math.round(((sell - pay) / sell) * 100) : 0;
   return { price: pay, old, min, max, isRange, discountPct };
 }
 
@@ -46,7 +42,7 @@ export function priceParts(p, symbol, barcode) {
 
 export const inStock = (p) => p?.total_stock_qty === undefined || num(p.total_stock_qty) > 0;
 
-/** Left badges (NEW, -10%) and the Featured flag. `is_new` is the design's own flag (the API has none yet). */
+/** Left badges (NEW, -10%) and the Featured flag. `is_new`: the API's flag (added in the last 30 days). */
 export function productBadges(p) {
   const pr = productPrice(p);
   const left = [];
@@ -55,11 +51,8 @@ export function productBadges(p) {
   return { left, featured: p?.is_featured === 'Yes' || p?.is_featured === true };
 }
 
-/** Colour dots for the card: the design's own list, or the variants' colour codes. */
-export function productColours(p) {
-  if (Array.isArray(p?.colours) && p.colours.length) return p.colours;
-  return [];
-}
+/** A product sold in shades / sizes: the customer picks one on the product page before adding it to the cart. */
+export const hasVariants = (p) => p?.product_type === 'Variant';
 
 export const productUrl = (p) => `/product/${p?.slug || p?.id}`;
 

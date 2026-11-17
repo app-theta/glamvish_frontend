@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { account } from '@/api/endpoints';
+import { parseApiError } from '@/api/errors';
 import { useAuth } from '@/context/AuthContext';
 import { useBusiness } from '@/context/BusinessContext';
+import { useToast } from '@/context/ToastContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useApi } from '@/hooks/useApi';
 import { AddressBlock, ProdCell, ShipInfo, StatusBadge, TrackSteps, itemsCount } from '@/components/account/OrderParts';
-import { site } from '@/lib/site';
+import { openingHours } from '@/lib/site';
 import { fullName, longDate, niceDate } from '@/utils/format';
 import { money } from '@/utils/product';
 import { logoSrc } from '@/utils/images';
@@ -51,7 +54,7 @@ function OrdersTable({ orders = [], symbol }) {
 
 export function Dashboard() {
   const { customer } = useAuth();
-  const { currencySymbol } = useBusiness();
+  const { currencySymbol, info } = useBusiness();
   const wish = useWishlist();
   const dash = useApi(() => account.dashboard(), []);
   const recent = useApi(() => account.orders({ per_page: 3 }), []);
@@ -89,7 +92,7 @@ export function Dashboard() {
           <div className="gv-box h-100">
             <div className="gv-dash-head">
               <h2 className="gv-dash-title">Shipping address</h2>
-              <Link href="/account/addresses" className="gv-link">Edit</Link>
+              <Link href="/account/profile" className="gv-link">Edit</Link>
             </div>
             <AddressBlock a={{ name: fullName(c), address: c?.address, city: c?.city, country: c?.country }} extra={c?.phone} />
           </div>
@@ -112,7 +115,7 @@ export function Dashboard() {
 
       <div className="gv-dash-help">
         <i className="bi bi-chat-dots"></i>
-        <div><b>Need help with an order?</b><span>Our support team is online from {site.openingHours}.</span></div>
+        <div><b>Need help with an order?</b><span>{openingHours(info) ? <>Our support team is online from {openingHours(info)}.</> : 'Our support team is happy to help.'}</span></div>
         <Link href="/account/chat" className="btn-gv btn-gv-dark">Start live chat</Link>
       </div>
     </>
@@ -162,14 +165,42 @@ export function OrderHistory() {
   );
 }
 
+// orders/details/{id} answers { order, paymentDetails, ... }
 export function useOrder(id) {
-  return useApi(() => account.order(id), [id]);
+  return useApi(() => account.order(id).then((res) => res?.order || res), [id]);
 }
 
 export function OrderDetails({ id }) {
   const { currencySymbol } = useBusiness();
-  const { data: o, loading, error } = useOrder(id);
+  const toast = useToast();
+  const { data: o, loading, error, reload } = useOrder(id);
+  const [busy, setBusy] = useState(false);
   const m = (n) => money(n, currencySymbol);
+
+  // only a pending, unpaid order can be cancelled by the customer (the API checks it too)
+  const cancel = async () => {
+    if (!window.confirm('Cancel this order? This cannot be undone.')) return;
+    setBusy(true);
+    try {
+      await account.cancelOrder(o.id);
+      toast('Your order has been cancelled');
+      reload();
+    } catch (err) {
+      toast(parseApiError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  // the API checks the order is this customer's and answers a short-lived link to the PDF
+  const downloadPdf = async () => {
+    try {
+      const res = await account.invoice(o.id);
+      if (res?.download_url) window.location.href = res.download_url;
+    } catch (err) {
+      toast(parseApiError(err).message);
+    }
+  };
+
   if (loading) return <div className="gv-box text-muted">Loading order…</div>;
   if (error || !o) return <div className="gv-box"><p className="mb-3">{error?.message || 'Order not found.'}</p><Link href="/account/orders" className="btn-gv">Back to orders</Link></div>;
   const a = o.shipping_address || {};
@@ -245,7 +276,11 @@ export function OrderDetails({ id }) {
 
       <div className="gv-dash-actions">
         <Link href="/account/orders" className="btn-gv"><i className="bi bi-arrow-left"></i>Back to orders</Link>
-        <Link href={`${orderHref(o)}/invoice`} className="btn-gv"><i className="bi bi-download"></i>Download invoice</Link>
+        <Link href={`${orderHref(o)}/invoice`} className="btn-gv"><i className="bi bi-receipt"></i>View invoice</Link>
+        <button type="button" className="btn-gv" onClick={downloadPdf}><i className="bi bi-download"></i>Download PDF</button>
+        {o.sale_status === 'Pending' && o.sale_paid_status !== 'Paid' ? (
+          <button type="button" className="btn-gv" disabled={busy} onClick={cancel}><i className="bi bi-x-circle"></i>Cancel order</button>
+        ) : null}
         <Link href="/account/chat" className="btn-gv btn-gv-dark"><i className="bi bi-chat-dots"></i>Need help?</Link>
       </div>
     </>

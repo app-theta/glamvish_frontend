@@ -81,6 +81,8 @@ export function ReturnRequest({ id }) {
   const [picked, setPicked] = useState({});
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
+  const [refundTo, setRefundTo] = useState('Original payment method');
+  const [photos, setPhotos] = useState([]);
   const [validated, setValidated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
@@ -100,6 +102,9 @@ export function ReturnRequest({ id }) {
         items: items.filter((i) => picked[i.sale_product_id]).map((i) => ({ sale_product_id: i.sale_product_id, quantity: i.returnable_quantity || i.quantity })),
         sale_return_reason_id: Number(reason),
         note: note || undefined,
+        refund_to: refundTo,
+        // up to 4 photos of the problem
+        images: photos.length ? photos : undefined,
       });
       setDone(res);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -165,16 +170,22 @@ export function ReturnRequest({ id }) {
           </select>
         </div>
         <div className="col-md-6"><label htmlFor="rtRefund">Refund to *</label>
-          <select id="rtRefund" className="form-select" required defaultValue="Original payment method">
-            <option>Original payment method</option>
-            <option>Glamvish points (store credit)</option>
+          <select id="rtRefund" className="form-select" required value={refundTo} onChange={(e) => setRefundTo(e.target.value)}>
+            <option value="Original payment method">Original payment method</option>
+            <option value="Mobile banking">Mobile banking (bKash / Nagad)</option>
+            <option value="Bank transfer">Bank transfer</option>
           </select>
         </div>
         <div className="col-12"><label htmlFor="rtNote">Tell us more (optional)</label>
           <textarea id="rtNote" className="form-control" rows="4" placeholder="Describe the problem with the product" value={note} onChange={(e) => setNote(e.target.value)}></textarea>
         </div>
-        <div className="col-12"><label htmlFor="rtPhotos">Photos (optional)</label><input id="rtPhotos" type="file" className="form-control" accept="image/*" multiple />
-          <small className="text-muted">Add photos if the product arrived damaged.</small>
+        <div className="col-12"><label htmlFor="rtPhotos">Photos (optional)</label><input id="rtPhotos" type="file" className="form-control" accept="image/png,image/jpeg,image/webp" multiple
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []);
+              if (files.length > 4) toast('You can add up to 4 photos');
+              setPhotos(files.slice(0, 4));
+            }} />
+          <small className="text-muted">Add up to 4 photos if the product arrived damaged.</small>
         </div>
         <div className="col-12"><label className="gv-check"><input type="checkbox" required /> <span>I have read the <Link href="/terms#returns" className="gv-link">return policy</Link>.</span></label></div>
         <div className="col-12 gv-dash-actions">

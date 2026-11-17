@@ -1,5 +1,6 @@
 import { apiTry, getBundle } from '@/lib/api-server.js';
 import { absolute } from '@/lib/seo.jsx';
+import { shownPolicies } from '@/lib/policies';
 
 export const revalidate = 3600;
 
@@ -44,7 +45,6 @@ export default async function sitemap() {
     entry('/team', 0.3, 'monthly'),
     entry('/faq', 0.3, 'monthly'),
     entry('/contact', 0.4, 'monthly'),
-    entry('/privacy', 0.2, 'yearly'),
-    entry('/terms', 0.2, 'yearly'),
+    ...shownPolicies(bundle?.business).map((p) => entry(p.path, 0.2, 'yearly')),
   ];
 }

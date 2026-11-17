@@ -3,11 +3,8 @@ import TopProducts from '@/components/home/TopProducts';
 import ProductSlider from '@/components/home/ProductSlider';
 import Countdown from '@/components/common/Countdown';
 import { PromoPopup } from '@/components/layout/Extras';
-import { site } from '@/lib/site';
+import { brandVideoId } from '@/lib/site';
 import { categoryImage } from '@/utils/images';
-
-const HERO_EYEBROWS = ['Package', 'New Brand'];
-const MARQUEE = ['Free Shipping', '24/7 Support', 'Money Back Warranty', 'All Products Is Eco'];
 
 /** "Big Discounts" -> eyebrow "Big", title "Discounts" (the design's two-line heading). */
 function splitTitle(title = '') {
@@ -15,9 +12,18 @@ function splitTitle(title = '') {
   return words.length > 1 ? [words[0], words.slice(1).join(' ')] : ['', words[0] || ''];
 }
 
-export default function Home({ name, sliders = [], categories = [], features = {}, topProducts = [], campaign, hotDeals }) {
-  const hero = sliders.slice(0, 2);
+// how many banners the design has room for (Banner::SHOWN in the backend)
+const SHOWN = { Header: 2, Bottom: 3 };
+
+export default function Home({ name, info = {}, banners = [], categories = [], features = {}, topProducts = [], campaign, hotDeals }) {
+  // admin > Website Manage > Banners (basic/banners): Header on top, Bottom as the row near the end
+  const hero = banners.filter((b) => b.position === 'Header').slice(0, SHOWN.Header);
+  const promos = banners.filter((b) => b.position === 'Bottom').slice(0, SHOWN.Bottom);
+  // Website Content > Home: the marquee and the brand video show only when the admin set them
+  const marquee = Array.isArray(info.home_marquee) ? info.home_marquee.filter(Boolean) : [];
+  const videoId = brandVideoId(info);
   const [eyebrow, title] = splitTitle(campaign?.title);
+  const [dealEyebrow, dealTitle] = hotDeals?.title ? splitTitle(hotDeals.title) : ['Flash', 'Sale'];
 
   return (
     <main>
@@ -37,7 +43,7 @@ export default function Home({ name, sliders = [], categories = [], features = {
               </div>
             ) : null}
             <div className="content">
-              <div className="gv-eyebrow">{HERO_EYEBROWS[i] || ''}</div>
+              {s.subtitle ? <div className="gv-eyebrow">{s.subtitle}</div> : null}
               <h2>{s.title}</h2>
               <Link href={s.url || '/shop'} className="btn-gv">Explore</Link>
             </div>
@@ -67,13 +73,15 @@ export default function Home({ name, sliders = [], categories = [], features = {
 
       <TopProducts initial={topProducts} />
 
-      {/* Video */}
-      <section className="gv-video" style={{ backgroundImage: "url('/assets/images/brand/luchiana_brand_1.jpg')" }}>
-        <button className="gv-play" data-bs-toggle="modal" data-bs-target="#videoModal" data-video={site.videoId} aria-label="Play video">
-          <i className="bi bi-play-fill"></i>
-        </button>
-        <h3>Watch the brand presentation</h3>
-      </section>
+      {/* Video (the admin's brand video) */}
+      {videoId ? (
+        <section className="gv-video" style={{ backgroundImage: "url('/assets/images/brand/luchiana_brand_1.jpg')" }}>
+          <button className="gv-play" data-bs-toggle="modal" data-bs-target="#videoModal" data-video={videoId} aria-label="Play video">
+            <i className="bi bi-play-fill"></i>
+          </button>
+          <h3>Watch the brand presentation</h3>
+        </section>
+      ) : null}
 
       {/* Discounts slider = the running campaign */}
       {features.enable_campaign && campaign?.products?.length ? (
@@ -95,13 +103,13 @@ export default function Home({ name, sliders = [], categories = [], features = {
 
       {/* Flash sale = hot deals (same layout as the campaign, mirrored, no countdown) */}
       {features.enable_hotdeal_product && hotDeals?.products?.length ? (
-        <section className="gv-section pt-0">
+        <section className="gv-section pt-5">
           <div className="gv-container">
             <div className="gv-discount is-reverse">
               <div>
-                <div className="gv-eyebrow">Flash</div>
-                <h2 className="gv-title">Sale</h2>
-                <p>Hand-picked favourites at 20% off — grab them while stocks last.</p>
+                <div className="gv-eyebrow">{dealEyebrow}</div>
+                <h2 className="gv-title">{dealTitle}</h2>
+                {hotDeals.description ? <p>{hotDeals.description}</p> : null}
                 <Link href="/shop" className="btn-gv">Shop now</Link>
               </div>
               <ProductSlider id="flashSlider" products={hotDeals.products} />
@@ -110,36 +118,30 @@ export default function Home({ name, sliders = [], categories = [], features = {
         </section>
       ) : null}
 
-      {/* Marquee */}
-      <div className="gv-marquee" aria-hidden="true">
-        <div className="gv-marquee-track">
-          {[0, 1, 2, 3].flatMap((r) => MARQUEE.map((m) => <span key={`${r}-${m}`}>{m}</span>))}
+      {/* Marquee (the admin's lines) */}
+      {marquee.length ? (
+        <div className="gv-marquee" aria-hidden="true">
+          <div className="gv-marquee-track">
+            {[0, 1, 2, 3].flatMap((r) => marquee.map((m, i) => <span key={`${r}-${i}`}>{m}</span>))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      {/* Promo banners */}
+      {/* Bottom banners (the middle one is the design's light banner) */}
       <section className="gv-promos">
-        <div className="gv-promo" style={{ backgroundImage: "url('/assets/images/brand/luchiana_brand_4.jpg')" }}>
-          <div>
-            <div className="gv-eyebrow">Collection</div>
-            <h3>My Roses</h3><Link href="/shop" className="btn-gv">Explore</Link>
+        {promos.length ? null : <p className="gv-nodata" style={{ gridColumn: '1/-1' }}>No data found</p>}
+        {promos.map((p, i) => (
+          <div className={`gv-promo${i === 1 ? ' light' : ''}`} key={p.id} style={p.image ? { backgroundImage: `url('${p.image}')` } : undefined}>
+            <div>
+              {p.subtitle ? <div className="gv-eyebrow">{p.subtitle}</div> : null}
+              <h3>{p.title}</h3><Link href={p.url || '/shop'} className={`btn-gv${i === 1 ? ' btn-gv-light' : ''}`}>Explore</Link>
+            </div>
           </div>
-        </div>
-        <div className="gv-promo light" style={{ backgroundImage: "url('/assets/images/brand/luchiana_brand_2.jpg')" }}>
-          <div>
-            <div className="gv-eyebrow">Hair Health</div>
-            <h3>15% Off</h3><Link href="/shop?category=haircare" className="btn-gv btn-gv-light">Explore</Link>
-          </div>
-        </div>
-        <div className="gv-promo" style={{ backgroundImage: "url('/assets/images/brand/luchiana_brand_3.jpg')" }}>
-          <div>
-            <div className="gv-eyebrow">Bodyshowers</div>
-            <h3>20% Off</h3><Link href="/shop?category=bath-body" className="btn-gv">Explore</Link>
-          </div>
-        </div>
+        ))}
       </section>
 
-      {features.newsletter_popup ? <PromoPopup /> : null}
+      {/* the admin's offer (Website Content > Offer popup) - only while the popup is switched on */}
+      {info.offer_popup ? <PromoPopup offer={info.offer_popup} /> : null}
     </main>
   );
 }

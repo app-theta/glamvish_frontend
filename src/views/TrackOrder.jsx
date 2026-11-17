@@ -8,7 +8,7 @@ import { orders as ordersApi } from '@/api/endpoints';
 import { parseApiError } from '@/api/errors';
 import { useBusiness } from '@/context/BusinessContext';
 import { History, ShipInfo, StatusBadge, TrackItems, TrackSteps, itemsCount } from '@/components/account/OrderParts';
-import { site } from '@/lib/site';
+import { openingHours } from '@/lib/site';
 import { longDate } from '@/utils/format';
 import { money } from '@/utils/product';
 
@@ -17,30 +17,38 @@ const DEMO = API_MODE === 'dummy' ? { order: 'GV-10248', phone: '+1 305 555 0142
 
 export default function TrackOrder() {
   const sp = useSearchParams();
-  const { currencySymbol } = useBusiness();
+  const { currencySymbol, info } = useBusiness();
   const [f, setF] = useState({ order: sp.get('order') || DEMO.order, phone: sp.get('phone') || DEMO.phone });
+  // the payment return link's signed token: opens that one order without the phone
+  const token = sp.get('token') || '';
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const track = async (code) => {
+  const track = async (code, withToken = false) => {
     const unique = String(code || '').replace(/^#/, '').trim();
     if (!unique) return;
     setBusy(true);
     setError('');
     try {
-      const res = await ordersApi.track({ unique_code: unique, phone: f.phone });
+      // the order number alone never opens an order: the phone used for it (or the return link's token) must match
+      const res = await ordersApi.track(withToken ? { unique_code: unique, token } : { unique_code: unique, phone: f.phone });
       setOrder(res?.order || null);
     } catch (err) {
       setOrder(null);
-      setError(parseApiError(err, 'Order not found. Please check your order number.').message);
+      setError(parseApiError(err, 'Order not found. Please check your order number and phone number.').message);
     } finally {
       setBusy(false);
     }
   };
 
-  // ?order=... (from the order success page) or the demo's sample: look it up straight away
-  useEffect(() => { if (f.order) track(f.order); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  // ?order=...&phone=... (order success page), ?order=...&token=... (payment return) or the demo's sample:
+  // look it up straight away - an order number alone waits for the phone
+  useEffect(() => {
+    if (f.order && token) track(f.order, true);
+    else if (f.order && f.phone) track(f.order);
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, []);
 
   const submit = (e) => { e.preventDefault(); track(f.order); };
 
@@ -98,7 +106,7 @@ export default function TrackOrder() {
 
         <div className="gv-dash-help">
           <i className="bi bi-chat-dots"></i>
-          <div><b>Something wrong with your delivery?</b><span>Our support team is online from {site.openingHours}.</span></div>
+          <div><b>Something wrong with your delivery?</b><span>{openingHours(info) ? <>Our support team is online from {openingHours(info)}.</> : 'Our support team is happy to help.'}</span></div>
           <Link href="/contact" className="btn-gv btn-gv-dark">Contact us</Link>
         </div>
       </div>

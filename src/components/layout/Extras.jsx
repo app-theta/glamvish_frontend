@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { anyDialogOpen, modal } from '@/lib/ui';
-import { site, youtubeId } from '@/lib/site';
+import { youtubeId } from '@/lib/site';
 
 /** The YouTube modal (#videoModal): any button with data-bs-target="#videoModal" data-video="<id or url>". */
 export function VideoModal() {
@@ -14,8 +14,9 @@ export function VideoModal() {
     const el = ref.current;
     if (!el) return undefined;
     const onShow = (e) => {
-      const id = youtubeId(e.relatedTarget?.dataset?.video) || site.videoId;
-      setSrc(`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`);
+      // only the button's own video (admin's link) - no demo video
+      const id = youtubeId(e.relatedTarget?.dataset?.video);
+      setSrc(id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : '');
     };
     const onHidden = () => setSrc('');
     el.addEventListener('show.bs.modal', onShow);
@@ -59,8 +60,9 @@ export function BackToTop() {
   );
 }
 
-/** The home page's offer popup - shows on every visit to the home page (after 2.5 s). */
-export function PromoPopup() {
+/** The home page's offer popup - shows on every visit to the home page (after 2.5 s).
+    `offer` = business info's offer_popup { title, text, coupon_code, image } from the admin. */
+export function PromoPopup({ offer = {} }) {
   useEffect(() => {
     // To show it only once a day later, uncomment the KEY / DAY lines and the setItem line:
     // const KEY = 'gv_promo_seen', DAY = 864e5;
@@ -79,11 +81,13 @@ export function PromoPopup() {
         <div className="modal-content">
           <button type="button" className="btn-close gv-promo-close" data-bs-dismiss="modal" aria-label="Close"></button>
           <div className="gv-promo-pop">
-            <Link href="/shop" className="gv-promo-pop-img" tabIndex={-1} aria-hidden="true"><img src="/assets/images/brand/luchiana_brand_4.jpg" alt="" loading="lazy" /></Link>
+            {/* only the admin's own picture and title */}
+            {offer.image ? <Link href="/shop" className="gv-promo-pop-img" tabIndex={-1} aria-hidden="true"><img src={offer.image} alt="" loading="lazy" /></Link> : null}
             <div className="gv-promo-pop-body">
               <div className="gv-eyebrow">Limited offer</div>
-              <h2 id="promoTitle" className="gv-promo-pop-title">Get 10% off your order</h2>
-              <p>Use code <b className="gv-promo-code">GLAM10</b> at checkout.</p>
+              {offer.title ? <h2 id="promoTitle" className="gv-promo-pop-title">{offer.title}</h2> : null}
+              {offer.text ? <p>{offer.text}</p> : null}
+              {offer.coupon_code ? <p>Use code <b className="gv-promo-code">{offer.coupon_code}</b> at checkout.</p> : null}
               <Link href="/shop" className="btn-gv btn-gv-dark">Shop now</Link>
               <button type="button" className="gv-promo-skip" data-bs-dismiss="modal">No thanks</button>
             </div>

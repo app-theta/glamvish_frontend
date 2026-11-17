@@ -102,6 +102,15 @@ export const sliders = [
   { id: 2, title: 'Touch', image: `${IMG}/banner/luchiana_banner_2.jpg`, url: '/shop' },
 ];
 
+// basic/banners - the design's home page banners (Header on top, Bottom near the end)
+export const banners = [
+  { id: 1, position: 'Header', title: 'Premium', subtitle: 'Package', image: `${IMG}/banner/luchiana_banner_1.jpg`, url: '/shop' },
+  { id: 2, position: 'Header', title: 'Touch', subtitle: 'New Brand', image: `${IMG}/banner/luchiana_banner_2.jpg`, url: '/shop' },
+  { id: 3, position: 'Bottom', title: 'My Roses', subtitle: 'Collection', image: `${IMG}/brand/luchiana_brand_4.jpg`, url: '/shop' },
+  { id: 4, position: 'Bottom', title: '15% Off', subtitle: 'Hair Health', image: `${IMG}/brand/luchiana_brand_2.jpg`, url: '/shop?category=haircare' },
+  { id: 5, position: 'Bottom', title: '20% Off', subtitle: 'Bodyshowers', image: `${IMG}/brand/luchiana_brand_3.jpg`, url: '/shop?category=bath-body' },
+];
+
 const homeDescription = 'Shop natural skincare, makeup, fragrance and hair care at Glamvish — cruelty-free beauty with a 30-day money back warranty.';
 
 export const seoMeta = {
@@ -146,5 +155,6 @@ export const bundle = {
   brandLists: brands,
   colourLists: colours,
   sliderLists: sliders,
+  bannerLists: banners,
   seoMetaInfos: seoMeta,
 };

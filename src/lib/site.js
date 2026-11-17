@@ -1,21 +1,20 @@
-/* Store details the API has no field for (yet). Everything else - name, logo, phone,
-   email, address, social links, currency - comes from business/info. */
+/* Store details from business/info (admin > Website Content / Business Settings). Nothing here
+   makes data up: a detail the admin has not filled in is '' / null and its place stays hidden. */
 
 export const site = {
-  // client-supplied, shown as given
-  openingHours: '0600 hr to 2300 hr',
-  // schema.org openingHours for the JSON-LD (06:00-23:00 every day)
-  openingHoursLd: 'Mo-Su 06:00-23:00',
-  operationsAddress: 'Mohakhali DOHS, Dhaka',
-  headOffice: 'Gulshan, Dhaka',
-  // the brand video (home page, blog) - YouTube id
-  videoId: 'Of7kEdFGLEk',
+  // the footer's line about the store - the design's text (the API has no field for it)
   footerAbout: 'Our formulas are made with natural, organic, and cruelty-free ingredients that are gentle, effective, and good for you and the environment.',
 };
 
-/** "Mohakhali DOHS, Dhaka" from the business address fields. */
+/** "10 AM - 10 PM" as the admin wrote it, or ''. */
+export const openingHours = (info) => String(info?.opening_hours || '').trim();
+export const headOffice = (info) => String(info?.head_office || '').trim();
+/** The brand video's YouTube id from the admin's link, or null. */
+export const brandVideoId = (info) => youtubeId(info?.brand_video_url);
+
+/** "Mohakhali DOHS, Dhaka" from the business address fields, or ''. */
 export function shortAddress(business) {
-  return [business?.address, business?.city].filter(Boolean).join(', ') || site.operationsAddress;
+  return [business?.address, business?.city].filter(Boolean).join(', ');
 }
 
 /** tel: link target from a shown phone number. */

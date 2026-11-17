@@ -1,10 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { content } from '@/api/endpoints';
+import { parseApiError } from '@/api/errors';
 import { useSwiper } from '@/hooks/useSwiper';
 import { useToast } from '@/context/ToastContext';
+import { readJson, writeJson } from '@/lib/storage';
 import { longDate } from '@/utils/format';
 import { blogHref } from '@/utils/blog';
 
@@ -45,28 +48,71 @@ export function BlogSearch({ initial = '' }) {
   );
 }
 
-/** "Post a comment" (the API has no blog comments yet - the design's form, answered with a note). */
-export function CommentForm() {
+const COMMENTER_KEY = 'gv_commenter';
+
+/** "Post a comment": goes to the store, shows on the post once it is approved (admin > Blog Comments). */
+export function CommentForm({ slug }) {
   const toast = useToast();
   const [validated, setValidated] = useState(false);
-  const submit = (e) => {
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState({ name: '', email: '' });
+  const [remember, setRemember] = useState(false);
+  // the name / email this browser saved last time (read after mount - the server HTML has none)
+  useEffect(() => {
+    const me = readJson(COMMENTER_KEY, null);
+    if (me?.name || me?.email) { setSaved(me); setRemember(true); }
+  }, []);
+
+  const submit = async (e) => {
     e.preventDefault();
-    if (!e.currentTarget.checkValidity()) { setValidated(true); toast('Please fill the required fields'); return; }
-    e.currentTarget.reset();
-    setValidated(false);
-    toast('Thanks! Your comment is awaiting moderation.');
+    const form = e.currentTarget;
+    if (!form.checkValidity()) { setValidated(true); toast('Please fill the required fields'); return; }
+    const data = new FormData(form);
+    const me = { name: String(data.get('name')).trim(), email: String(data.get('email')).trim() };
+    setBusy(true);
+    try {
+      const res = await content.blogComment(slug, { ...me, comment: String(data.get('comment')).trim(), website: String(data.get('website') || '') });
+      writeJson(COMMENTER_KEY, remember ? me : null);
+      form.querySelector('textarea').value = '';
+      setValidated(false);
+      toast(res?.message || 'Thanks! Your comment will appear once it is approved.');
+    } catch (err) {
+      toast(parseApiError(err).message);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <form className={`gv-comment-form${validated ? ' was-validated' : ''}`} noValidate onSubmit={submit}>
-      <textarea rows="7" placeholder="Comment *" required aria-label="Comment"></textarea>
-      <div className="gv-comment-row">
-        <input placeholder="Name *" required aria-label="Name" />
-        <input type="email" placeholder="Email *" required aria-label="Email" />
-        <input placeholder="Website" aria-label="Website" />
+      <textarea name="comment" rows="7" placeholder="Comment *" required minLength={3} maxLength={1000} aria-label="Comment"></textarea>
+      <div className="gv-comment-row gv-comment-row-2">
+        <input name="name" placeholder="Name *" required maxLength={60} aria-label="Name" autoComplete="name" defaultValue={saved.name} key={`n${saved.name}`} />
+        <input name="email" type="email" placeholder="Email *" required maxLength={100} aria-label="Email" autoComplete="email" defaultValue={saved.email} key={`e${saved.email}`} />
       </div>
-      <label className="gv-check small my-3"><input type="checkbox" /> Save my name, email, and website in this browser for the next time I comment.</label>
-      <button type="submit" className="btn-gv w-100">Post comment</button>
+      {/* spam trap: people never see it, bots fill it */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} defaultValue="" />
+      <p className="small text-muted mt-2 mb-0">Your email is never shown.</p>
+      <label className="gv-check small my-3"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Save my name and email in this browser for the next time I comment.</label>
+      <button type="submit" className="btn-gv w-100" disabled={busy}>Post comment</button>
     </form>
+  );
+}
+
+/** The approved comments under a post. */
+export function CommentList({ comments = [] }) {
+  if (!comments.length) return null;
+  return (
+    <>
+      <h3 className="gv-comment-title">{comments.length} comment{comments.length === 1 ? '' : 's'}</h3>
+      <ul className="gv-review-list">
+        {comments.map((c) => (
+          <li key={c.id}>
+            <div className="gv-review-head"><b>{c.name}</b><small>{longDate(c.date)}</small></div>
+            <p>{c.comment}</p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

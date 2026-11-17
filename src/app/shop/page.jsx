@@ -13,7 +13,8 @@ async function context(searchParams) {
   const bounds = (await api.priceBounds()) || DEFAULT_BOUNDS;
   const state = readShopQuery(await searchParams, bounds);
   const category = state.category ? bySlug(categories, state.category) : null;
-  const brand = state.brand ? bySlug(brands, state.brand) : null;
+  // one ticked brand names the page; several make it a filtered view
+  const brand = state.brands.length === 1 ? bySlug(brands, state.brands[0]) : null;
   return { state, categories, brands, category, brand, bounds };
 }
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ searchParams }) {
   const { state, category, brand } = await context(searchParams);
   const label = category?.name || brand?.name;
   // a search / price / colour / sort view is a variation of the listing - kept out of the index
-  const variant = state.q || state.colour || state.capacity || state.sort !== 'default' || state.min !== state.bounds.min || state.max !== state.bounds.max;
+  const variant = state.q || state.colours.length || state.attrs.length || state.brands.length > 1 || state.sort !== 'default' || state.min !== state.bounds.min || state.max !== state.bounds.max;
   const title = state.q ? `Search results for “${state.q}”` : label ? `${label}` : 'Shop';
   const description = label
     ? `Shop ${label} at Glamvish — natural, cruelty-free beauty with free shipping on orders over $150 and a 30-day money back warranty.`
@@ -29,7 +30,7 @@ export async function generateMetadata({ searchParams }) {
   return pageMetadata({
     title: state.page > 1 ? `${title} — Page ${state.page}` : title,
     description,
-    path: shopHref({ category: state.category, brand: state.brand, page: state.page }),
+    path: shopHref({ category: state.category, brands: state.brands, page: state.page }),
     noindex: !!variant,
   });
 }
