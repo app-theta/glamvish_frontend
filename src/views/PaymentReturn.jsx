@@ -16,6 +16,8 @@ export default function PaymentReturn({ status }) {
   const sp = useSearchParams();
   const code = sp.get('order') || '';
   const message = sp.get('message') || '';
+  // the number the customer knows the order by (order= is a long random key)
+  const invoice = sp.get('invoice') || '';
   // signed by the backend on the return link: opens the order without asking for the phone
   const token = sp.get('token') || '';
   const { clear } = useCart();
@@ -48,9 +50,9 @@ export default function PaymentReturn({ status }) {
           <div className="gv-success-icon"><i className="bi bi-x-lg"></i></div>
           <h2 className="gv-success-title">Payment was not completed</h2>
           <p className="text-muted mb-0">{message || 'Your payment was cancelled or could not be confirmed. No money has been taken.'}</p>
-          {code ? (
+          {invoice ? (
             <dl className="gv-order-meta">
-              <div><dt>Order number</dt><dd>#{code}</dd></div>
+              <div><dt>Order number</dt><dd>#{invoice}</dd></div>
             </dl>
           ) : null}
           <div className="gv-dash-actions justify-content-center">

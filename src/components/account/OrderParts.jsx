@@ -96,7 +96,7 @@ export function TrackItems({ order, symbol }) {
   return (
     <ul className="gv-track-items">
       {(order?.products || []).map((l) => (
-        <li key={l.id}><ProdCell product={l.product} note={`Qty ${l.quantity}`} link={false} /><span>{money(l.subtotal_price, symbol)}</span></li>
+        <li key={l.id}><ProdCell product={l.product} note={`Qty ${Number(l.quantity)}`} link={false} /><span>{money(l.subtotal_price, symbol)}</span></li>
       ))}
       <li className="total"><span>Total</span><span>{money(order?.total_amount, symbol)}</span></li>
     </ul>

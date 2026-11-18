@@ -86,7 +86,7 @@ export default function OrderSuccess({ given }) {
                   <li key={l.id}>
                     <div className="gv-prod">
                       <span className="gv-cart-thumb"><img src={productImage(l.product)} alt={l.product?.name} loading="lazy" data-ph="" /></span>
-                      <div><b>{l.product?.name}</b><small>Qty {l.quantity}</small></div>
+                      <div><b>{l.product?.name}</b><small>Qty {Number(l.quantity)}</small></div>
                     </div>
                     <span>{m(l.subtotal_price)}</span>
                   </li>
