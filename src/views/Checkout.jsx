@@ -12,10 +12,27 @@ import { guestId, writeJson } from '@/lib/storage';
 import { money } from '@/utils/product';
 import { shippingFor } from './Cart';
 
-// payment_type -> the design's label + note
-const PAY_LABELS = {
+/** PayPal does not take BDT: it charges US dollars at the store's rate - shown before paying. */
+export function PayPalCharge({ total, symbol, charge }) {
+  if (!charge?.rate) return null;
+  const usd = Math.max(0.01, Math.round((Number(total) / Number(charge.rate)) * 100) / 100);
+  return (
+    <p className="gv-pay-note">
+      <i className="bi bi-info-circle"></i>
+      <span>
+        <span>PayPal charges in US dollars:</span> <b>${usd.toFixed(2)} USD</b>
+        <small className="d-block">
+          <span>Order total:</span> {money(total, symbol)} · <span>Rate:</span> 1 USD = {money(charge.rate, symbol)}
+        </small>
+      </span>
+    </p>
+  );
+}
+
+// payment_type -> the design's label + note (the payment-not-completed page uses them too)
+export const PAY_LABELS = {
   'Cash On Delivery': ['Cash on delivery', 'Pay with cash upon delivery.'],
-  SSL: ['Card payment', 'Visa, Mastercard, Amex.'],
+  SSL: ['SSLCOMMERZ', 'Visa, Mastercard, Amex.'],
   Bkash: ['bKash / Mobile banking', 'Pay from your mobile wallet.'],
   Nagad: ['Nagad', 'Pay from your Nagad wallet.'],
   AamarPay: ['aamarPay', 'Cards, mobile banking and internet banking.'],
@@ -175,8 +192,8 @@ export default function Checkout() {
           <div className="gv-box">
             <h2 className="mb-4" style={h4}>Billing details</h2>
             <div className="row g-3">
-              <div className="col-12"><label htmlFor="coName">Full name *</label><input id="coName" className="form-control" required maxLength={40} pattern=".*\S.*" autoComplete="name" value={f.name} onChange={set('name')} /></div>
-              <div className="col-sm-6"><label htmlFor="coPhone">Phone *</label><input id="coPhone" type="tel" className="form-control" required autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
+              <div className="col-12"><label htmlFor="coName">Full name *</label><input id="coName" type='text' className="form-control" required maxLength={40} pattern=".*\S.*" autoComplete="name" value={f.name} onChange={set('name')} /></div>
+              <div className="col-sm-6"><label htmlFor="coPhone">Phone *</label><input id="coPhone" type="number" className="form-control" required autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>
               <div className="col-sm-6"><label htmlFor="coEmail">Email *</label><input id="coEmail" type="email" className="form-control" required autoComplete="email" value={f.email} onChange={set('email')} /></div>
               <div className="col-12"><label htmlFor="coCountry">Country *</label>
                 <select id="coCountry" className="form-select" required value={f.country} onChange={set('country')}>
@@ -206,6 +223,7 @@ export default function Checkout() {
                 );
               })}
             </div>
+            {pay === 'Paypal' ? <PayPalCharge total={total} symbol={currencySymbol} charge={info?.paypal_charge} /> : null}
           </div>
         </div>
         <div className="col-lg-5">

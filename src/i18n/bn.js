@@ -632,6 +632,21 @@ export const bn = {
   'Shade:': 'শেড:',
   'Weight:': 'ওজন:',
   'Size:': 'সাইজ:',
+  // payment not completed: pay for the same order again
+  'Pay for this order': 'এই অর্ডারের পেমেন্ট করুন',
+  'Pay now': 'এখনই পেমেন্ট করুন',
+  'Opening the payment…': 'পেমেন্ট খোলা হচ্ছে…',
+  'Go to checkout': 'চেকআউটে যান',
+  'This order was cancelled because it was not paid in time. Please place a new order - your cart still has the items.': 'সময়মতো পেমেন্ট না হওয়ায় এই অর্ডারটি বাতিল হয়েছে। নতুন করে অর্ডার দিন - আপনার কার্টে পণ্যগুলো এখনও আছে।',
+  'The payment could not be started. Please try again.': 'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন।',
+  'The payment could not be started. Please try again or choose another payment method.': 'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন অথবা অন্য পেমেন্ট পদ্ধতি বেছে নিন।',
+  'This order is already paid.': 'এই অর্ডারের পেমেন্ট আগেই হয়ে গেছে।',
+  'This order was cancelled because it was not paid in time. Please place a new order.': 'সময়মতো পেমেন্ট না হওয়ায় এই অর্ডারটি বাতিল হয়েছে। নতুন করে অর্ডার দিন।',
+  'This payment method is currently unavailable.': 'এই পেমেন্ট পদ্ধতিটি এখন বন্ধ আছে।',
+  'PayPal charges in US dollars:': 'PayPal মার্কিন ডলারে চার্জ করে:',
+  'Order total:': 'অর্ডারের মোট:',
+  'Rate:': 'রেট:',
+  'This order is not paid yet. Choose a payment method and pay now - an unpaid online order is cancelled automatically after an hour.': 'এই অর্ডারের পেমেন্ট এখনো হয়নি। একটি পেমেন্ট পদ্ধতি বেছে নিয়ে এখনই পেমেন্ট করুন - পেমেন্ট না হলে অনলাইন অর্ডার এক ঘণ্টা পরে নিজে থেকেই বাতিল হয়ে যায়।',
 
   // ---------- blog ----------
   'Show all posts': 'সব পোস্ট দেখুন',

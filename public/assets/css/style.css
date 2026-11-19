@@ -2012,6 +2012,63 @@ img {
   margin: 6px 0 0 24px;
 }
 
+/* PayPal's US dollar amount, under the payment options */
+.gv-pay-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: var(--gv-primary-soft);
+  font-size: 14px;
+}
+
+.gv-pay-note i {
+  color: var(--gv-primary-dark);
+  margin-top: 2px;
+}
+
+/* payment-not-completed page: pay for the same order again */
+.gv-pay-again {
+  border-top: 1px solid var(--gv-border);
+  padding-top: 24px;
+}
+
+.gv-pay-again-title {
+  font-size: 14px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.gv-pay-again .btn-gv i {
+  margin-right: 8px;
+}
+
+/* account order page: the same "Pay now" in its own box (#pay - clear of the sticky header when scrolled to) */
+#pay {
+  scroll-margin-top: 120px;
+}
+
+.gv-box > .gv-pay-again {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0 !important;
+}
+
+.gv-pay-again-title + .gv-pay-note {
+  margin: 0 0 16px;
+}
+
+/* orders table: an online order not paid yet */
+.gv-unpaid-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--gv-primary-dark);
+}
+
 /* checkout: payment options as a 2-column grid under the billing details */
 .gv-pay-grid .gv-pay {
   height: 100%;

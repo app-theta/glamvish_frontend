@@ -71,6 +71,8 @@ export const checkout = {
   verifyOtp: (data) => post(`${F}/checkout/otp/verify`, data), // { phone, otp_code }
   place: (data) => postRaw(`${F}/checkout`, data),
   draft: (data) => post(`${F}/checkout/draft/create-or-update`, data),
+  // "Pay now" for an unpaid online order: { unique_code, token, payment_type? } -> { payment_url }
+  pay: (data) => post(`${F}/checkout/pay`, data),
 };
 
 // customer auth (routes/api.php)

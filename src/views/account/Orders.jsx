@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { account } from '@/api/endpoints';
 import { parseApiError } from '@/api/errors';
 import { useAuth } from '@/context/AuthContext';
@@ -15,6 +15,7 @@ import { openingHours } from '@/lib/site';
 import { fullName, longDate, niceDate } from '@/utils/format';
 import { money } from '@/utils/product';
 import { logoSrc } from '@/utils/images';
+import { PayAgain } from '@/views/PaymentReturn';
 
 // the API finds an order by its numeric id (orders/details/{id})
 const orderHref = (o) => `/account/orders/${o.id}`;
@@ -36,9 +37,13 @@ function OrdersTable({ orders = [], symbol }) {
               <td>{niceDate(o.date)}</td>
               <td>{itemsCount(o)}</td>
               <td className="num">{money(o.total_amount, symbol)}</td>
-              <td><StatusBadge status={o.sale_status} /></td>
+              <td>
+                <StatusBadge status={o.sale_status} />
+                {o.can_pay_online ? <small className="gv-unpaid-note">Not paid yet</small> : null}
+              </td>
               <td>
                 <div className="gv-row-actions">
+                  {o.can_pay_online && o.pay_token ? <Link href={`${orderHref(o)}#pay`} className="btn-gv btn-gv-sm btn-gv-dark">Pay now</Link> : null}
                   {o.can_request_return ? <Link href={`${orderHref(o)}/return`} className="btn-gv btn-gv-sm">Return</Link> : null}
                   <Link href={orderHref(o)} className="btn-gv btn-gv-sm btn-gv-dark">View</Link>
                 </div>
@@ -177,6 +182,11 @@ export function OrderDetails({ id }) {
   const [busy, setBusy] = useState(false);
   const m = (n) => money(n, currencySymbol);
 
+  // "Pay now" from the orders list opens this page at #pay - the box appears once the order loads
+  useEffect(() => {
+    if (o?.can_pay_online && window.location.hash === '#pay') document.getElementById('pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [o]);
+
   // only a pending, unpaid order can be cancelled by the customer (the API checks it too)
   const cancel = async () => {
     if (!window.confirm('Cancel this order? This cannot be undone.')) return;
@@ -220,6 +230,16 @@ export function OrderDetails({ id }) {
           <Link href={`/track-order?order=${encodeURIComponent(o.unique_code)}`} className="gv-link">Track package</Link>
         </ShipInfo>
       </div>
+
+      {o.can_pay_online && o.pay_token ? (
+        <div className="gv-box" id="pay">
+          <PayAgain code={o.unique_code} token={o.pay_token} order={o} initial={o.payment_type}>
+            <p className="gv-pay-note"><i className="bi bi-info-circle"></i>
+              <span>This order is not paid yet. Choose a payment method and pay now - an unpaid online order is cancelled automatically after an hour.</span>
+            </p>
+          </PayAgain>
+        </div>
+      ) : null}
 
       <div className="row g-4">
         <div className="col-xl-8">
