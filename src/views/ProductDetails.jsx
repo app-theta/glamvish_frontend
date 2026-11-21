@@ -131,13 +131,14 @@ export default function ProductDetails({ product: p }) {
   const reviews = Array.isArray(p.reviews) ? p.reviews : [];
   const share = shareLinks(absoluteClient(productUrl(p)), p.name, productImage(p));
   const related = Array.isArray(p.related_products) ? p.related_products : [];
-  // "Additional information": brand, category, the attributes by group ({ name, values[] }) and the warranty
+  // "Additional information": brand, category, the attributes by group ({ name, values[] }), then the specification
   const attrs = [
     ['Brand', p.brand?.name],
     ['Category', p.category?.name],
     ...(Array.isArray(p.attributes) ? p.attributes.map((a) => (Array.isArray(a) ? a : [a.name, (a.values || []).join(', ')])) : []),
-    ['Warranty', p.warranty ? [p.warranty.period, p.warranty.note].filter(Boolean).join(' — ') : null],
   ].filter(([, v]) => v);
+  // the specification table the admin fills (Product > Specification): [{ name, value }]
+  const spec = (Array.isArray(p.specification) ? p.specification : []).filter((r) => r?.value);
 
   return (
     <>
@@ -190,6 +191,9 @@ export default function ProductDetails({ product: p }) {
                 <table className="gv-pd-attrs">
                   <tbody>
                     {attrs.map(([k, v]) => <tr key={k}><th>{k}:</th><td>{v}</td></tr>)}
+                    {spec.map((r, i) => (r.name
+                      ? <tr key={`spec-${i}`}><th>{r.name}:</th><td>{r.value}</td></tr>
+                      : <tr key={`spec-${i}`}><td colSpan={2}>{r.value}</td></tr>))}
                   </tbody>
                 </table>
               </div>

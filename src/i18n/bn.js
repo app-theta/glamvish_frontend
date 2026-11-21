@@ -625,7 +625,6 @@ export const bn = {
   'Hand-picked favourites — grab them while stocks last.': 'বাছাই করা প্রিয় পণ্য — স্টক থাকতে থাকতে নিয়ে নিন।',
   'Fast Delivery': 'দ্রুত ডেলিভারি',
   'Your order is packed with care and on its way to you quickly.': 'আপনার অর্ডার যত্ন করে প্যাক হয়ে দ্রুত আপনার কাছে পৌঁছায়।',
-  Warranty: 'ওয়ারেন্টি',
   // a variant product: pick a shade / size on the product page
   'Select options': 'অপশন বাছাই করুন',
   'Loading options…': 'অপশন লোড হচ্ছে…',
