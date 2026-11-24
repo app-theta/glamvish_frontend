@@ -2,9 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { API_MODE } from '@/api/client';
 import { useBusiness } from '@/context/BusinessContext';
-import { sampleSuccessOrder } from '@/dummy/content';
 import { money, productImage } from '@/utils/product';
 
 const PAY = { 'Cash On Delivery': 'Cash on delivery', SSL: 'Card payment', Stripe: 'Card payment', AamarPay: 'Card payment', Paypal: 'PayPal', Bkash: 'bKash', Nagad: 'Nagad' };
@@ -26,8 +24,7 @@ export default function OrderSuccess({ given }) {
     if (given !== undefined) { setOrder(given); setLoaded(true); return; }
     let o = null;
     try { o = JSON.parse(sessionStorage.getItem('gv_last_order')); } catch { /* ignore */ }
-    // the demo shows its sample order when nothing was placed in this tab
-    setOrder(o || (API_MODE === 'dummy' ? sampleSuccessOrder : null));
+    setOrder(o || null);
     setLoaded(true);
   }, [given]);
 

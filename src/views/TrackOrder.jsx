@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { API_MODE } from '@/api/client';
 import { orders as ordersApi } from '@/api/endpoints';
 import { parseApiError } from '@/api/errors';
 import { useBusiness } from '@/context/BusinessContext';
@@ -12,13 +11,10 @@ import { openingHours } from '@/lib/site';
 import { longDate } from '@/utils/format';
 import { money } from '@/utils/product';
 
-// the demo opens with the design's sample order already found
-const DEMO = API_MODE === 'dummy' ? { order: 'GV-10248', phone: '+1 305 555 0142' } : { order: '', phone: '' };
-
 export default function TrackOrder() {
   const sp = useSearchParams();
   const { currencySymbol, info } = useBusiness();
-  const [f, setF] = useState({ order: sp.get('order') || DEMO.order, phone: sp.get('phone') || DEMO.phone });
+  const [f, setF] = useState({ order: sp.get('order') || '', phone: sp.get('phone') || '' });
   // the payment return link's signed token: opens that one order without the phone
   const token = sp.get('token') || '';
   const [order, setOrder] = useState(null);

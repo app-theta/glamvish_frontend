@@ -1,17 +1,11 @@
 import Script from 'next/script';
-import { Cormorant_Garamond, Jost, Noto_Sans_Bengali } from 'next/font/google';
 import Providers from './providers.jsx';
+import { fontClass } from './fonts';
+import Maintenance from '@/components/common/Maintenance';
 import { api, getBundle } from '@/lib/api-server.js';
 import { JsonLd, SITE_URL, organizationLd, siteInfo } from '@/lib/seo.jsx';
 import { themeCss } from '@/theme/websiteTheme.js';
 import { isPlaceholder } from '@/utils/images';
-
-// the design's two fonts, self-hosted by Next (no Google request, no layout shift);
-// style.css reads them through --gv-font-body / --gv-font-head
-const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-jost', display: 'swap' });
-const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-cormorant', display: 'swap' });
-// Bangla letters (Jost / Cormorant have none) - only downloaded when Bangla text is on the page
-const bangla = Noto_Sans_Bengali({ subsets: ['bengali'], weight: ['400', '500', '600'], variable: '--font-bn', display: 'swap', preload: false });
 
 // a broken image becomes the design's striped placeholder (was gvImgFail in script.js)
 const IMG_FALLBACK = `document.addEventListener('error',function(e){var i=e.target;if(!i||i.tagName!=='IMG'||!i.hasAttribute('data-ph'))return;var b=i.parentElement;if(!b||b.classList.contains('gv-ph'))return;b.classList.add('gv-ph');b.setAttribute('data-label',i.getAttribute('alt')||'image');i.style.display='none';},true);`;
@@ -43,13 +37,38 @@ export const viewport = {
   initialScale: 1,
 };
 
+/** The bare page around "We'll be back soon" (no header / footer - they need the store's data). */
+function MaintenancePage({ closedMessage }) {
+  return (
+    <html lang="en" className={fontClass}>
+      <head>
+        <meta name="robots" content="noindex" />
+        <link rel="icon" href="/assets/images/logo/favicon-32x32.png" sizes="32x32" type="image/png" />
+        <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+        <link rel="stylesheet" href="/assets/css/style.css" />
+      </head>
+      <body><Maintenance closedMessage={closedMessage} /></body>
+    </html>
+  );
+}
+
 export default async function RootLayout({ children }) {
   const [initial, featured, info] = await Promise.all([getBundle(), api.featured(), siteInfo()]);
+  // the store is switched off in the admin: its message instead of the shop
+  if (initial.closed) return <MaintenancePage closedMessage={initial.closed} />;
+  if (initial.down) {
+    // The API can not be reached. Throwing keeps "we'll be back" out of the page cache: a page made
+    // earlier keeps being served (ISR keeps the last good copy) and global-error.jsx shows where
+    // there is none. A build has no earlier copy to keep, so it gets the page itself.
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw new Error('The store API can not be reached');
+    return <MaintenancePage />;
+  }
   // the business's own colours, in the HTML so the first paint already has them
   const css = themeCss(initial.bundle?.business?.theme);
 
   return (
-    <html lang="en" className={`${jost.variable} ${cormorant.variable} ${bangla.variable}`} data-scroll-behavior="smooth">
+    <html lang="en" className={fontClass} data-scroll-behavior="smooth">
       <head>
         {/* the design's own vendor copies, loaded as-is (public/assets) */}
         <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css" />

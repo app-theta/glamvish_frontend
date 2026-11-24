@@ -39,6 +39,7 @@ export default async function sitemap() {
     ...categories.filter((c) => c.slug).map((c) => entry(`/shop?category=${c.slug}`, 0.8, 'daily')),
     ...brands.filter((b) => b.slug).map((b) => entry(`/shop?brand=${b.slug}`, 0.6, 'weekly')),
     ...products.filter((p) => p.slug).map((p) => entry(`/product/${p.slug}`, 0.8, 'weekly', p.updated_at)),
+    ...(bundle?.business?.features?.product_reels ? [entry('/reels', 0.5, 'weekly')] : []),
     entry('/blog', 0.5),
     ...blogs.filter((b) => b.slug).map((b) => entry(`/blog/${b.slug}`, 0.5, 'monthly', b.updated_at || b.published_at)),
     entry('/about', 0.4, 'monthly'),

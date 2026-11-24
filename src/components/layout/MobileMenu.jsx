@@ -56,6 +56,7 @@ export default function MobileMenu() {
           <Sub id="mPages" label="Pages">
             {M_PAGES.map(([l, h]) => <li key={h}><Link href={h}>{l}</Link></li>)}
           </Sub>
+          {features.product_reels ? <li><Link href="/reels">Reels</Link></li> : null}
           <li><Link href="/blog">Blog</Link></li>
           <li><Link href="/contact">Contact</Link></li>
         </ul>

@@ -1,13 +1,10 @@
 import 'server-only';
 import { cache } from 'react';
-import { dummyRequest } from '@/dummy';
 
 /* Server-side reads of the storefront API, for the pages Google and link previews see.
    Every live response is cached (ISR) and tagged 'store', so POST /api/revalidate can
-   refresh all of it at once after an edit in the admin. In dummy mode the sample data
-   in src/dummy answers instead. */
+   refresh all of it at once after an edit in the admin. */
 
-const API_MODE = process.env.NEXT_PUBLIC_API_MODE === 'live' ? 'live' : 'dummy';
 const API_BASE = `${(process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/$/, '')}/api`;
 const F = '/ecom-frontend';
 
@@ -29,8 +26,6 @@ function unwrap(body, httpStatus = 200) {
 }
 
 export async function apiGet(path, params, { revalidate = 300 } = {}) {
-  if (API_MODE === 'dummy') return unwrap(await dummyRequest('get', path, { params }));
-
   const url = new URL(API_BASE + path);
   Object.entries(params || {}).forEach(([k, v]) => {
     // an array the way Laravel reads it (and axios sends it): k[]=1&k[]=2
@@ -56,9 +51,13 @@ export async function apiTry(path, params, options) {
 export const getBundle = cache(async () => {
   try {
     const bundle = await apiGet(`${F}/basic/all/list`);
-    return { bundle: bundle?.business?.id ? bundle : null, closed: null };
+    const ok = Boolean(bundle?.business?.id);
+    return { bundle: ok ? bundle : null, closed: null, down: !ok };
   } catch (e) {
-    return { bundle: null, closed: e?.status === 423 ? (e.message || 'closed') : null };
+    // 423 = the store is switched off in the admin (its message is shown); anything else
+    // (no answer, 5xx...) = the API can not be reached right now
+    if (e?.status === 423) return { bundle: null, closed: e.message || 'We are closed for now. Please check back soon.', down: false };
+    return { bundle: null, closed: null, down: true };
   }
 });
 
@@ -97,6 +96,8 @@ export const api = {
   // the blog sidebar's categories / tags with their post counts
   blogTaxonomy: () => apiTry(`${F}/blogs/taxonomy`),
   faqs: () => apiTry(`${F}/faqs`),
+  // product videos (has_reel_video) for /reels, newest first
+  reels: () => apiTry(`${F}/reels`),
   // Website Content (admin): Our Team members, and the About / Team page texts
   team: () => apiTry(`${F}/team`),
   page: (name) => apiTry(`${F}/pages/${name}`),

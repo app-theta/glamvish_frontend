@@ -1,8 +1,8 @@
 # Glamvish Frontend (Next.js)
 
 Glamvish-এর ওয়েবসাইট — আগের static HTML ডিজাইনটাই, এখন **Next.js 16**-এ। ডেটা আসে Glamvish-এর
-**Laravel API** থেকে (`C:\wamp64\www\glamvish`)। এখন সাইটটা **আসল API-তে (live)** চলে; backend ছাড়া দেখাতে চাইলে
-`NEXT_PUBLIC_API_MODE=dummy` দিলে নমুনা data দিয়ে চলে (data-র আকার হুবহু API-র মতো)।
+**Laravel API** থেকে (`C:\wamp64\www\glamvish`)। কোনো নমুনা (dummy) data নেই — API-তে যা আছে তাই দেখায়,
+কিছু না থাকলে "No data found"। Backend-এ পৌঁছানো না গেলে সাইট "We'll be back soon" পেজ দেখায় (৯ নম্বর দেখো)।
 Backend-এর সাথে কী কীভাবে জোড়া, কী আছে / নেই — `docs/BACKEND-INTEGRATION.md`।
 
 - ডিজাইন: HTML সাইটের `style.css`, Bootstrap 5.3, Bootstrap Icons, Swiper — সব `public/assets`-এ, হুবহু।
@@ -45,7 +45,6 @@ npm run dev              # http://localhost:3000
 
 | নাম | মানে | এখন |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_MODE` | `dummy` = `src/dummy`-র নমুনা data (backend লাগে না) · `live` = আসল Laravel API | `live` |
 | `NEXT_PUBLIC_API_BASE_URL` | Laravel-এর ঠিকানা, শেষে `/api` **ছাড়া** | `http://localhost:8000` |
 | `NEXT_PUBLIC_SITE_URL` | এই সাইটের নিজের ঠিকানা — canonical URL, sitemap, share preview এর থেকে হয় | `http://localhost:3000` |
 | `REVALIDATE_SECRET` | ঐচ্ছিক — backend এটা দিয়ে `/api/revalidate` ডাকলে সাইট সাথে সাথে নতুন data দেখায় | খালি |
@@ -57,22 +56,24 @@ npm run dev              # http://localhost:3000
 
 | কী বদলাতে চাও | কোথায় |
 | --- | --- |
-| দোকানের নাম, লোগো, ফোন, ইমেইল, ঠিকানা, social link, কারেন্সি | লাইভে: Laravel admin (business settings) · dummy-তে: `src/dummy/business.js` |
-| খোলার সময় ("0600 hr to 2300 hr"), Head Office, ব্র্যান্ড ভিডিও, footer-এর লেখা | `src/lib/site.js` (API-তে এগুলোর field নেই) |
+| দোকানের নাম, লোগো, ফোন, ইমেইল, ঠিকানা, social link, কারেন্সি | Laravel admin (business settings) |
+| খোলার সময়, Head Office, ব্র্যান্ড ভিডিও, marquee, offer popup | Laravel admin → Website Content |
+| footer-এর ছোট লেখা | `src/lib/site.js` (API-তে এর field নেই) |
 | সাইটের রং | লাইভে: admin → Website Manage → Website Theme (৯টা রং) · ডিজাইনের নিজের রং: `public/assets/css/style.css`-এর `:root` |
 | admin-এর রং কোন CSS ভেরিয়েবলে বসে | `src/theme/websiteTheme.js` |
 | মেনু (header, mega menu, Pages) | `src/components/layout/Header.jsx`, মোবাইল: `MobileMenu.jsx` |
 | footer | `src/components/layout/Footer.jsx` |
 | product card | `src/components/product/ProductCard.jsx` (সব জায়গায় একটাই) |
+| Reels পেজ (grid + full screen viewer) | `src/views/Reels.jsx` · লেখা আর দাম: `src/components/reels/reelsKit.js` · CSS: `style.css`-এর শেষের `.rl-*` অংশ (১৩ নম্বর দেখো) |
 | কোনো পেজ | `src/app/<url>/page.jsx` (URL অনুযায়ী) আর তার ভেতরের অংশ `src/views/...` |
 | বাংলা অনুবাদের শব্দ | `src/i18n/bn.js` (ইংরেজি → বাংলা) |
 | SEO (title, description, JSON-LD) | `src/lib/seo.jsx`, `src/lib/ld.jsx`, আর প্রতিটা `page.jsx`-এর `generateMetadata` |
 | CSS | `public/assets/css/style.css` (HTML সাইটের কপি + theme token) |
-| নমুনা product / blog / order | `src/dummy/products.js`, `src/dummy/content.js` |
+| "We'll be back soon" পেজ | `src/components/common/Maintenance.jsx` (লেখা, ইংরেজি + বাংলা), CSS: `style.css`-এর `.gv-maint` |
 
-## ৫. Dummy থেকে আসল API-তে যাওয়া
+## ৫. API-র সাথে জোড়া
 
-সব data দুটো জায়গা দিয়ে আসে — পেজ বা component কিছু জানে না কোথা থেকে আসছে:
+সব data দুটো জায়গা দিয়ে আসে:
 
 - `src/lib/api-server.js` — সার্ভারে পড়া (SEO-র পেজগুলো)
 - `src/api/client.js` + `src/api/endpoints.js` — ব্রাউজার থেকে কল (cart, checkout, login, account…)
@@ -83,23 +84,22 @@ npm run dev              # http://localhost:3000
 2. **Laravel `.env`**: `CORS_ALLOWED_ORIGINS=<এই সাইটের ঠিকানা>` (খালি রাখলে সবাই পারে — শুধু development-এ)।
 3. **Laravel admin → business settings → `frontend_url`** = এই সাইটের ঠিকানা। এটা দিয়ে backend
    password reset-এর ইমেইল লিংক (`/reset-password?token=&email=`) আর online payment-এর পরে ফেরার লিংক বানায়।
-4. `.env.local`-এ `NEXT_PUBLIC_API_MODE=live` → `npm run dev`।
-5. প্রতিটা অংশ চালিয়ে দেখো (নিচের "বাকি কাজ" দেখো)। API-র উত্তর dummy-র থেকে আলাদা হলে ঠিক করতে হবে
-   শুধু `src/api` / `src/lib/api-server.js` বা যে component সেই field পড়ে।
+4. `npm run dev`। API-র কোনো উত্তরের আকার বদলালে ঠিক করতে হবে শুধু `src/api` / `src/lib/api-server.js`
+   বা যে component সেই field পড়ে।
 
 ## ৬. লাইভে দেওয়া (deploy)
 
 - **Vercel**: project import → Environment Variables-এ ৩ নম্বরের সেটিংগুলো → deploy।
 - **নিজের সার্ভার (VPS)**: `npm install` → `npm run build` → `npm start -- -p 3000` (pm2 দিয়ে চালু রাখা ভালো:
   `pm2 start npm --name glamvish -- start`), সামনে Nginx দিয়ে domain।
-- cache: home পেজ ২ মিনিট, product / blog / policy পেজ ৫ মিনিট, sitemap ১ ঘণ্টা পর পর নতুন হয়। সাথে সাথে চাইলে
+- cache: home পেজ ২ মিনিট, product / blog / policy / reels পেজ ৫ মিনিট, sitemap ১ ঘণ্টা পর পর নতুন হয়। সাথে সাথে চাইলে
   backend থেকে `POST /api/revalidate` (header `x-revalidate-secret: <REVALIDATE_SECRET>`) — backend এখনো এটা ডাকে না।
 
 ## ৭. SEO — যা আছে
 
 - প্রতিটা public পেজ সার্ভারে render হয় (Google পুরো লেখা পায়); নিজের title, description, canonical, Open Graph, Twitter card।
 - JSON-LD: OnlineStore (সব পেজে), Product, BreadcrumbList, FAQPage, BlogPosting, Store (contact পেজে খোলার সময় সহ), ItemList (shop)।
-- `/sitemap.xml` (পেজ, ক্যাটাগরি, ব্র্যান্ড, product, blog — নিজে থেকে) আর `/robots.txt`।
+- `/sitemap.xml` (পেজ, ক্যাটাগরি, ব্র্যান্ড, product, blog, reels — নিজে থেকে) আর `/robots.txt`।
 - cart, checkout, login, account… `noindex`; shop-এর search / দাম / রং / sort-এর ফল `noindex` (একই product-এর কপি জমে না)।
 - পুরনো `*.html` লিংক নতুন URL-এ চলে যায় (`next.config.mjs`)।
 - Lighthouse SEO: প্রতিটা public পেজে ১০০।
@@ -114,16 +114,21 @@ npm run dev              # http://localhost:3000
 | `/cart`, `/checkout`, `/order-success` | Cart → Checkout → অর্ডার হয়েছে |
 | `/track-order` (`?order=`) | অর্ডার ট্র্যাক |
 | `/blog`, `/blog/[slug]` | Blog |
+| `/reels`, `/reels/[slug]` | Reels — product ভিডিওর grid; `/reels/[slug]` = ওই reel full screen-এ খোলা (share করার লিংক) |
 | `/about`, `/team`, `/contact`, `/faq`, `/privacy`, `/terms` | তথ্যের পেজ |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Login ইত্যাদি |
 | `/account` + `/orders`, `/orders/[id]`, `/orders/[id]/invoice`, `/orders/[id]/return`, `/returns`, `/wishlist`, `/addresses`, `/profile`, `/chat`, `/delete` | My Account (login ছাড়া login পেজে পাঠায়) |
 
-## ৯. Dummy mode-এ পরীক্ষা
+## ৯. Backend বন্ধ থাকলে
 
-- Login: যেকোনো ইমেইল + পাসওয়ার্ড → "Sarah Rahman" হিসেবে ঢোকে।
-- Coupon: `GLAM10` (১০% ছাড়)।
-- Track order: `GV-10248`।
-- Cart / wishlist / ঠিকানা ব্রাউজারে (localStorage) থাকে।
+- সাইট চালাতে Laravel (`NEXT_PUBLIC_API_BASE_URL`) চালু থাকতে হবে — কোনো নমুনা data নেই।
+- Backend-এ পৌঁছানো না গেলে সাইট **"We'll be back soon / Under maintenance"** পেজ দেখায় (ইংরেজি / বাংলা,
+  ভিজিটরের ভাষায়)। পেজটা ২০ সেকেন্ড পর পর নিজে দেখে, backend ফিরলেই নিজে থেকে reload হয়।
+- আগে তৈরি হওয়া পেজ (cache) থাকলে ভিজিটর সেটাই দেখে — maintenance পেজ কখনো cache-এ বসে না, তাই Google-এর
+  কাছে ভালো পেজটাই থাকে। (`src/app/layout.jsx` error ছোড়ে, `src/app/global-error.jsx` পেজটা দেখায়।)
+- admin-এ দোকান বন্ধ রাখলে (API `423`) একই ডিজাইনে "We're closed right now" আর admin-এর বার্তা দেখায়।
+- `npm run build`-এর সময় backend বন্ধ থাকলে build ভাঙে না — পেজগুলো maintenance হিসেবে তৈরি হয়, backend চালু
+  হওয়ার পর ২-৫ মিনিটের মধ্যে নিজে থেকে আসল পেজে বদলে যায়।
 
 ## ১০. বাকি কাজ
 
@@ -131,23 +136,10 @@ npm run dev              # http://localhost:3000
 
 1. ~~`/order/success`, `/order/cancel`~~ — বানানো হয়েছে। ~~আসল API জোড়া~~ — হয়েছে (`docs/BACKEND-INTEGRATION.md`)।
 2. Backend-এ যা নেই সেগুলোর API (Team, ঠিকানার বই …) — তালিকা `docs/BACKEND-INTEGRATION.md`-এর ৪ নম্বরে।
-3. Product reels (`/reels`) — এখনো বানানো হয়নি।
+3. ~~Product reels (`/reels`)~~ — বানানো হয়েছে (১৩ নম্বর দেখো)।
 
-**ডিজাইনে আছে কিন্তু API-তে নেই** (dummy-তে দেখায়, লাইভে লুকিয়ে যায় বা সাধারণ রূপে আসে):
-
-| ডিজাইন | এখন | backend-এ যোগ করলে |
-| --- | --- | --- |
-| ঠিকানার বই (`/account/addresses`) | ব্রাউজারেই থাকে | address CRUD API |
-| shop-এর রং আর capacity filter | শুধু dummy-তে কাজ করে | `scopeProductSearching`-এ filter |
-| brand filter | একবারে একটা brand (`brand_id`) | একাধিক `brand_id` |
-| NEW badge, রঙের বিন্দু, tag, "Additional information" | `is_new`, `colours`, `tags`, `attributes` (dummy) | `ProductResource`-এ field |
-| blog-এর ক্যাটাগরি, tag, ভিডিও, gallery; blog comment | শুধু dummy | blog API-তে field, comment API |
-| খোলার সময়, Head Office | `src/lib/site.js` | `business/info`-তে field |
-| hero-র ছোট লেখা ("Package", "New Brand") | `views/Home.jsx`-এ লেখা | `SliderResource`-এ subtitle |
-| courier / tracking নম্বর / shipment history | `shipping_info`, `tracking_history` (dummy) | `OrderResource`-এ field |
-| track order-এ phone মেলানো | phone পাঠানো হয়, API শুধু order নম্বর দেখে | phone-ও মেলানো |
-| profile-এর জন্মতারিখ, newsletter চেকবক্স; return-এর "Refund to" ও ছবি; delete-এর কারণ | ফর্মে আছে, API-তে যায় না | API-তে field |
-| Google / Facebook login | ডিজাইনে বোতাম নেই, তাই যোগ করা হয়নি | বোতাম লাগলে বানাতে হবে (API আছে) |
+Backend-এর কোন API আছে / নেই তার হালনাগাদ তালিকা: `docs/BACKEND-INTEGRATION.md`।
+Google / Facebook login: ডিজাইনে বোতাম নেই, তাই যোগ করা হয়নি (API আছে)।
 
 ## ১১. সমস্যা হলে
 
@@ -160,16 +152,48 @@ npm run dev              # http://localhost:3000
 ## ১২. ফোল্ডার
 
 ```
-src/app/            URL অনুযায়ী পেজ (page.jsx), layout, sitemap.js, robots.js, not-found.jsx, api/revalidate
+src/app/            URL অনুযায়ী পেজ (page.jsx), layout, global-error.jsx (backend বন্ধ), fonts.js, sitemap.js, robots.js, not-found.jsx, api/revalidate
 src/app/providers.jsx  ব্রাউজারের সব context + header/footer
 src/views/          বড় পেজগুলোর ভেতরের অংশ (Home, Shop, ProductDetails, Checkout, account/...)
-src/components/     layout/ (header, footer, মেনু, side cart), product/, home/, blog/, account/, common/
+src/components/     layout/ (header, footer, মেনু, side cart), product/, home/, blog/, account/, common/, reels/
 src/context/        business, auth, cart, wishlist, quick view, toast, shell
 src/hooks/          useApi, useSwiper, useProductActions
-src/lib/            api-server.js (সার্ভারে API পড়া), seo.jsx + ld.jsx (SEO), site.js (API-তে নেই এমন তথ্য), ui.js, storage.js
+src/lib/            api-server.js (সার্ভারে API পড়া), seo.jsx + ld.jsx (SEO), site.js (দোকানের তথ্য পড়ার helper), ui.js, storage.js
 src/api/            ব্রাউজারের API client + সব endpoint
-src/dummy/          API-র আকারে নমুনা data
 src/theme/          admin-এর রং → CSS ভেরিয়েবল
 src/utils/          দাম, তারিখ, shop-এর URL ইত্যাদি
 public/assets/      CSS, Bootstrap, Swiper, ছবি
 ```
+
+## ১৩. Reels (`/reels`)
+
+Product-এর ছোট ভিডিও, Facebook reels-এর মতো। AppTheta storefront-গুলোর reels-এর হুবহু একই ডিজাইন আর কাজ।
+
+**দেখতে যেমন:**
+
+- `/reels` — সব reel-এর grid: desktop-এ সারিতে ৪টা, tablet-এ ৩টা, মোবাইলে ২টা। নিচে scroll করলে ১২টা করে আরও আসে।
+- কার্ডে mouse রাখলে ভিডিও শব্দ ছাড়া চলে, আর **Like** ও **View details** (product পেজ) বোতাম ওঠে।
+  মোবাইলে hover নেই — like-এর সংখ্যা সবসময় দেখা যায়।
+- কার্ডে click → full screen viewer: ভিডিও শব্দসহ, পাশে Like / কতবার দেখা হয়েছে / শব্দ চালু-বন্ধ / View details।
+  উপর-নিচে scroll (মোবাইলে swipe, keyboard-এ ↑ ↓) করলে আগের / পরের reel; ✕, Esc বা browser-এর Back দিলে বন্ধ।
+- খোলা reel-এর ঠিকানা `/reels/<product-slug>` — এই লিংক share করলে সরাসরি ওই reel খোলে, share preview-তে
+  ওই product-এর ছবি আর নাম আসে। ভুল slug হলে আসল 404।
+
+**Reel যোগ করা:** Laravel admin-এ product-এর ভিডিও (ফাইল upload বা ভিডিও লিংক — YouTube / Vimeo লিংকও চলে)
+দিলেই সেটা reel। admin → **Reels** পেজে তালিকা, বন্ধ করা আর মুছে ফেলা। Business settings-এর `product_reels`
+চালু থাকলে header আর মোবাইল মেনুতে "Reels" লিংক দেখায় আর sitemap-এ `/reels` যায়; বন্ধ থাকলে `/reels` home-এ পাঠায়।
+
+**Backend (`routes/apifrontend.php`):**
+
+| API | কোথায় লাগে |
+| --- | --- |
+| `GET reels` | সব reel (সার্ভারে, `api.reels()` — grid HTML-এই থাকে, Google পায়) |
+| `GET reels/{slug}` | login করা কাস্টমার কোন reel-এ like দিয়েছে (`likedReelIds`) |
+| `POST reels/{id}/view` | একটা reel একবার দেখা হলে (প্রতি visit-এ একবার) |
+| `POST reels/{id}/like` | like / unlike (toggle) — উত্তরে নতুন সংখ্যা |
+
+**জেনে রাখো — guest-এর like:** login ছাড়া like দিলে backend guest-কে চেনে নিজের domain-এর একটা cookie
+(`reel_guest_token`) দিয়ে। সাইট আর API আলাদা domain-এ থাকলে সেই cookie ফেরত যায় না, তাই প্রতিবার নতুন guest —
+দ্বিতীয়বার চাপলে unlike না হয়ে আরেকটা like হতো। তাই এখন guest একটা reel-এ **একবারই** like দিতে পারে
+(ব্রাউজার মনে রাখে, `localStorage`-এর `gv_reels_liked`)। Login করা কাস্টমারের like / unlike পুরোপুরি ঠিক
+কাজ করে। পুরো ঠিক করতে: backend guest token-টা cookie-র বদলে header দিয়ে নিক (frontend তখন পাঠাবে)।

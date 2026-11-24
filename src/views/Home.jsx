@@ -56,7 +56,7 @@ export default function Home({ name, info = {}, banners = [], categories = [], f
         <div className="gv-container">
           <div className="gv-cats">
             {categories.filter((c) => !c.parent_id).slice(0, 6).map((c, i) => {
-              const img = categoryImage(c, i);
+              const img = categoryImage(c);
               return (
                 <Link href={`/shop?category=${c.slug}`} className="gv-cat" key={c.id}>
                   {img

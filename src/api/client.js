@@ -1,10 +1,8 @@
 import axios from 'axios';
-import { dummyRequest } from '@/dummy';
 
 /* Browser-side API client. Glamvish is a single store: no public key header - the backend
    (StorefrontRequest) binds the one store itself, CORS and the rate limit guard the API. */
 
-export const API_MODE = process.env.NEXT_PUBLIC_API_MODE === 'live' ? 'live' : 'dummy';
 export const API_BASE = `${(process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/$/, '')}/api`;
 export const TOKEN_KEY = 'glamvish_token';
 
@@ -40,10 +38,6 @@ http.interceptors.response.use(
 
 /** Full `{status, message, data, code}` envelope. */
 async function envelope(config) {
-  if (API_MODE === 'dummy') {
-    const data = typeof FormData !== 'undefined' && config.data instanceof FormData ? Object.fromEntries(config.data.entries()) : config.data;
-    return dummyRequest(config.method || 'get', config.url, { params: config.params, data, token: getToken() });
-  }
   const res = await http.request(config);
   return res.data;
 }

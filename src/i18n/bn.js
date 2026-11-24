@@ -658,6 +658,17 @@ export const bn = {
   'Refund Policy': 'রিফান্ড নীতি',
   'Shipping Policy': 'শিপিং নীতি',
   Refunds: 'রিফান্ড',
+
+  // ---------- reels ----------
+  Reels: 'রিলস',
+  Reel: 'রিল',
+  Like: 'লাইক',
+  'View details': 'বিস্তারিত দেখুন',
+  Mute: 'শব্দ বন্ধ',
+  Unmute: 'শব্দ চালু',
+  Play: 'চালান',
+  'Previous reel': 'আগের রিল',
+  'Next reel': 'পরের রিল',
 };
 
 /* Text with numbers / names inside: [pattern, (match) => Bangla]. */

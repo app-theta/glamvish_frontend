@@ -119,6 +119,7 @@ export default function Header({ megaProducts = [] }) {
             <a href="#" onClick={(e) => e.preventDefault()}>Pages</a>
             <ul className="gv-drop">{PAGES.map(([l, h]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul>
           </li>
+          {features.product_reels ? <li><Link href="/reels" className={active('/reels')}>Reels</Link></li> : null}
           <li><Link href="/blog" className={active('/blog')}>Blog</Link></li>
           <li><Link href="/contact" className={active('/contact')}>Contact</Link></li>
         </ul>
