@@ -1910,6 +1910,7 @@ img {
   height: 90px;
   background: var(--gv-bg);
   flex: 0 0 90px;
+  overflow: hidden;
 }
 
 .gv-cart-thumb img {
@@ -1917,6 +1918,15 @@ img {
   height: 100%;
   object-fit: contain;
   padding: 8px;
+}
+
+/* a line without a picture: the striped placeholder (no label box when there is no label) */
+.gv-cart-thumb.gv-ph {
+  background: repeating-linear-gradient(135deg, var(--gv-placeholder-1) 0 10px, var(--gv-placeholder-2) 10px 20px);
+}
+
+.gv-cart-thumb.gv-ph:not([data-label])::after {
+  display: none;
 }
 
 .gv-cart-name {
