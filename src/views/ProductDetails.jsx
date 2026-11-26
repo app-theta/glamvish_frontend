@@ -128,6 +128,8 @@ export default function ProductDetails({ product: p }) {
   const badges = productBadges(p);
   const price = priceParts(p, currencySymbol, isVariant ? barcode : undefined);
   const oos = isVariant ? variantStock(barcode) <= 0 : !inStock(p);
+  // what is left of the picked variant (or the whole product); Infinity = the API sent no stock
+  const stock = isVariant ? variantStock(barcode) : p.total_stock_qty === undefined ? Infinity : Number(p.total_stock_qty || 0);
   const reviews = Array.isArray(p.reviews) ? p.reviews : [];
   const share = shareLinks(absoluteClient(productUrl(p)), p.name, productImage(p));
   const related = Array.isArray(p.related_products) ? p.related_products : [];
@@ -151,9 +153,14 @@ export default function ProductDetails({ product: p }) {
             {p.short_description ? <p className="gv-pd-short">{p.short_description}</p> : null}
             <div className="gv-pd-price">{price.old ? <del>{price.old}</del> : null}{price.text}</div>
             {isVariant ? <VariantPicker product={p} barcodes={barcodes} barcode={barcode} onPick={(b) => { setBarcode(b); setQty(1); }} /> : null}
+            {oos ? (
+              <div className="gv-pd-stock is-out"><i className="bi bi-x-circle"></i> <span>Out of stock</span></div>
+            ) : Number.isFinite(stock) ? (
+              <div className="gv-pd-stock"><i className="bi bi-check-circle"></i> <span>In stock</span>: <b>{parseFloat(stock.toFixed(2))}</b></div>
+            ) : null}
             <div className="gv-qty-box">
-              <QtyInput value={qty} onChange={setQty} stepLabels />
-              <button type="button" className="btn-gv btn-gv-dark flex-grow-1" disabled={oos} onClick={() => addToCart(p, Math.max(1, Number(qty) || 1), barcode)}>
+              <QtyInput value={qty} onChange={setQty} stepLabels max={stock} />
+              <button type="button" className="btn-gv btn-gv-dark flex-grow-1" disabled={oos} onClick={() => addToCart(p, Math.min(Math.max(1, Number(qty) || 1), Math.max(1, Math.floor(stock))), barcode)}>
                 {oos ? 'Out of stock' : 'Add to cart'}
               </button>
             </div>

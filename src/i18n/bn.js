@@ -97,6 +97,7 @@ export const bn = {
   Featured: 'ফিচার্ড',
   NEW: 'নতুন',
   'Out of stock': 'স্টকে নেই',
+  'In stock': 'স্টকে আছে',
   Remove: 'সরান',
   'Add to wishlist': 'উইশলিস্টে যোগ করুন',
   'Remove from wishlist': 'উইশলিস্ট থেকে সরান',

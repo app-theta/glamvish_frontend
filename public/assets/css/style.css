@@ -1536,6 +1536,19 @@ img {
   color: var(--gv-white);
 }
 
+/* + at the stock limit, or the whole box when nothing is left */
+.gv-qty input:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.gv-qty button:disabled {
+  background: var(--gv-white);
+  color: var(--gv-dark);
+  opacity: .35;
+  cursor: not-allowed;
+}
+
 .gv-qty input {
   width: 50px;
   height: 50px;
@@ -3448,6 +3461,16 @@ img {
 
 .gv-pd-info .gv-qty-box {
   max-width: 400px;
+}
+
+.gv-pd-stock {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: #2e7d32;
+}
+
+.gv-pd-stock.is-out {
+  color: #c62828;
 }
 
 .gv-pd-wish {

@@ -42,6 +42,8 @@ export default function QuickView() {
 
   const loading = isVariant && !full;
   const oos = isVariant ? !!full && variantStock(barcode) <= 0 : p ? !inStock(p) : false;
+  // the most that can be picked: what is left (Infinity = no stock sent / still loading)
+  const stock = isVariant ? (full ? variantStock(barcode) : Infinity) : p?.total_stock_qty === undefined ? Infinity : Number(p.total_stock_qty || 0);
   const badges = p ? productBadges(p) : { left: [], featured: false };
   const price = p ? priceParts(full || p, currencySymbol, isVariant && barcode ? barcode : undefined) : null;
   const wished = p ? wish.has(p.id) : false;
@@ -49,7 +51,7 @@ export default function QuickView() {
 
   const add = () => {
     if (!p || loading) return;
-    cart.add(full || p, Math.max(1, Number(qty) || 1), isVariant ? barcode : undefined);
+    cart.add(full || p, Math.min(Math.max(1, Number(qty) || 1), Math.max(1, Math.floor(stock))), isVariant ? barcode : undefined);
     const el = document.getElementById('quickView');
     el?.addEventListener('hidden.bs.modal', () => (features.open_cart ? openSideCart() : null), { once: true });
     modal('quickView')?.hide();
@@ -85,7 +87,7 @@ export default function QuickView() {
                     : <p className="small text-muted mt-3 mb-0">Loading options…</p>
                 ) : null}
                 <div className="gv-qty-box">
-                  <QtyInput value={qty} onChange={setQty} />
+                  <QtyInput value={qty} onChange={setQty} max={stock} />
                   <button type="button" className="btn-gv btn-gv-dark flex-grow-1" disabled={oos || loading} onClick={add}>{oos ? 'Out of stock' : 'Add to cart'}</button>
                 </div>
                 {features.user_wishlist && p ? (
