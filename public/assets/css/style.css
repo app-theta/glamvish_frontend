@@ -78,6 +78,13 @@
 }
 
 /* ---------- base ---------- */
+/* safety net for phones: nothing can make the page slide sideways under a finger
+   (clip, not hidden - the sticky header keeps working) */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--gv-font-body);
   color: var(--gv-text);
@@ -1449,7 +1456,8 @@ img {
 
 .gv-footer-bottom ul {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -4036,6 +4044,12 @@ img {
     justify-content: center;
     text-align: center;
     margin-top: 40px;
+  }
+
+  /* the policy links wrap onto a second line, centred, instead of running off a small screen */
+  .gv-footer-bottom ul {
+    justify-content: center;
+    gap: 8px 16px;
   }
 
   .gv-qv-media {
