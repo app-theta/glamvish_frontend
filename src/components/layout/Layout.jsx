@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { closeAll } from '@/lib/ui';
+import { clearStrayBackdrops, closeAll } from '@/lib/ui';
 import { useShell } from '@/context/ShellContext';
 import Topbar from './Topbar';
 import Header from './Header';
@@ -18,10 +18,14 @@ export default function Layout({ megaProducts, children }) {
   const pathname = usePathname();
   const { close } = useShell();
 
-  // a page change closes whatever was open (menu, side cart, quick view, drops)
+  // a page change closes whatever was open (menu, side cart, quick view, drops) - and clears a backdrop
+  // whose dialog went away with the last page, at once and again once the closing animations are done
   useEffect(() => {
     closeAll();
     close();
+    clearStrayBackdrops();
+    const t = setTimeout(clearStrayBackdrops, 450);
+    return () => clearTimeout(t);
   }, [pathname, close]);
 
   return (

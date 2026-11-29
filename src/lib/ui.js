@@ -35,3 +35,22 @@ export function closeAll() {
 }
 
 export const anyDialogOpen = () => !!document.querySelector('.modal.show, .offcanvas.show');
+
+/** Removes a dark backdrop left behind with no dialog under it - e.g. a page's own modal that went away
+    with the page while it was open - and lets the page scroll and take clicks again. */
+export function clearStrayBackdrops() {
+  if (typeof document === 'undefined') return;
+  const body = document.body;
+  if (!document.querySelector('.modal.show')) {
+    document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+    if (body.classList.contains('modal-open')) {
+      body.classList.remove('modal-open');
+      // Bootstrap's scrollbar lock
+      body.style.removeProperty('overflow');
+      body.style.removeProperty('padding-right');
+    }
+  }
+  if (!document.querySelector('.offcanvas.show, .offcanvas.showing')) {
+    document.querySelectorAll('.offcanvas-backdrop').forEach((el) => el.remove());
+  }
+}
