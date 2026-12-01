@@ -80,7 +80,7 @@ export default function Checkout() {
     priced.current = true;
     cartApi.price({ cart: apiCart.map(({ total_price, ...l }) => l) })
       .then((res) => { if (res?.status !== false && res?.data?.lines) applyPrices(res.data.lines); })
-      .catch(() => {});
+      .catch(() => { });
   }, [ready, apiCart, applyPrices]);
 
   // abandoned checkout follow-up (admin > Orders > Draft): the form is saved 1.5 s after the customer
@@ -190,7 +190,7 @@ export default function Checkout() {
       <form id="checkoutForm" className={`row g-4 gv-form${validated ? ' was-validated' : ''}`} noValidate onSubmit={place}>
         <div className="col-lg-7">
           <div className="gv-box">
-            <h2 className="mb-4" style={h4}>Billing details</h2>
+            <h2 className="mb-4" style={h4}>Delivery details</h2>
             <div className="row g-3">
               <div className="col-12"><label htmlFor="coName">Full name *</label><input id="coName" type='text' className="form-control" required maxLength={40} pattern=".*\S.*" autoComplete="name" value={f.name} onChange={set('name')} /></div>
               <div className="col-sm-6"><label htmlFor="coPhone">Phone *</label><input id="coPhone" type="number" className="form-control" required autoComplete="tel" value={f.phone} onChange={set('phone')} /></div>

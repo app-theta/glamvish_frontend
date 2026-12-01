@@ -79,7 +79,8 @@ export const bn = {
 
   // ---------- footer ----------
   'Join our newsletter': 'আমাদের নিউজলেটারে যোগ দিন',
-  'Be the first to hear about new products, beauty tips and offers.': 'নতুন প্রোডাক্ট, বিউটি টিপস আর অফারের খবর সবার আগে পান।',
+  'Be the first to hear about new products, beauty tips and offers.':
+    'নতুন প্রোডাক্ট, বিউটি টিপস আর অফারের খবর সবার আগে পান।',
   'Your email address': 'আপনার ইমেইল',
   'Email address': 'ইমেইল',
   Subscribe: 'সাবস্ক্রাইব',
@@ -88,7 +89,8 @@ export const bn = {
   Terms: 'শর্তাবলি',
   'Our formulas are made with natural, organic, and cruelty-free ingredients that are gentle, effective, and good for you and the environment.':
     'আমাদের ফর্মুলা প্রাকৃতিক, অর্গানিক ও ক্রুয়েলটি-ফ্রি উপাদানে তৈরি — কোমল, কার্যকর, আর আপনার ও পরিবেশের জন্য ভালো।',
-  'All rights reserved. Designed & Developed by Ulterious Technologies': 'সর্বস্বত্ব সংরক্ষিত। ডিজাইন ও ডেভেলপমেন্ট: Ulterious Technologies',
+  'All rights reserved. Designed & Developed by Ulterious Technologies':
+    'সর্বস্বত্ব সংরক্ষিত। ডিজাইন ও ডেভেলপমেন্ট: Ulterious Technologies',
 
   // ---------- product card, quick view, side cart ----------
   '+ Add to cart': '+ কার্টে যোগ করুন',
@@ -147,7 +149,8 @@ export const bn = {
   Seconds: 'সেকেন্ড',
   Flash: 'ফ্ল্যাশ',
   Sale: 'সেল',
-  'Hand-picked favourites at 20% off — grab them while stocks last.': 'বাছাই করা প্রিয় প্রোডাক্টে ২০% ছাড় — স্টক থাকতেই নিয়ে নিন।',
+  'Hand-picked favourites at 20% off — grab them while stocks last.':
+    'বাছাই করা প্রিয় প্রোডাক্টে ২০% ছাড় — স্টক থাকতেই নিয়ে নিন।',
   'Shop now': 'এখনই কিনুন',
   'Free Shipping': 'ফ্রি ডেলিভারি',
   '24/7 Support': '২৪/৭ সাপোর্ট',
@@ -164,7 +167,8 @@ export const bn = {
   'Use code': 'কোড ব্যবহার করুন',
   'at checkout.': 'চেকআউটে।',
   'No thanks': 'না, ধন্যবাদ',
-  '· All products is natural · 2000+ customers': '· সব প্রোডাক্ট প্রাকৃতিক · ২০০০+ গ্রাহক',
+  '· All products is natural · 2000+ customers':
+    '· সব প্রোডাক্ট প্রাকৃতিক · ২০০০+ গ্রাহক',
 
   // ---------- shop ----------
   Price: 'দাম',
@@ -196,11 +200,13 @@ export const bn = {
   'Email *': 'ইমেইল *',
   Name: 'নাম',
   Email: 'ইমেইল',
-  'Save my name, email, and website in this browser for the next time I comment.': 'পরের বার মন্তব্যের জন্য আমার নাম, ইমেইল ও ওয়েবসাইট এই ব্রাউজারে রাখুন।',
+  'Save my name, email, and website in this browser for the next time I comment.':
+    'পরের বার মন্তব্যের জন্য আমার নাম, ইমেইল ও ওয়েবসাইট এই ব্রাউজারে রাখুন।',
   Submit: 'জমা দিন',
   'Add a review': 'রিভিউ লিখুন',
   'Please add a rating and your review': 'রেটিং আর রিভিউ দিন',
-  'Thanks! Your review is awaiting approval.': 'ধন্যবাদ! আপনার রিভিউ অনুমোদনের অপেক্ষায়।',
+  'Thanks! Your review is awaiting approval.':
+    'ধন্যবাদ! আপনার রিভিউ অনুমোদনের অপেক্ষায়।',
   'Please sign in to write a review': 'রিভিউ লিখতে সাইন ইন করুন',
   'Video poster': 'ভিডিও পোস্টার',
   Video: 'ভিডিও',
@@ -212,7 +218,8 @@ export const bn = {
   Product: 'প্রোডাক্ট',
   'Your cart is empty': 'আপনার কার্ট খালি',
   'Your cart is empty.': 'আপনার কার্ট খালি।',
-  "Looks like you haven't added anything yet.": 'মনে হচ্ছে আপনি এখনো কিছু যোগ করেননি।',
+  "Looks like you haven't added anything yet.":
+    'মনে হচ্ছে আপনি এখনো কিছু যোগ করেননি।',
   'Continue shopping': 'কেনাকাটা চালিয়ে যান',
   'Cart totals': 'কার্টের হিসাব',
   Discount: 'ছাড়',
@@ -220,7 +227,7 @@ export const bn = {
   Free: 'ফ্রি',
   Total: 'মোট',
   'Proceed to checkout': 'চেকআউটে যান',
-  'Billing details': 'বিলিং তথ্য',
+  'Delivery details': 'ডেলিভারি তথ্য',
   'Payment method': 'পেমেন্ট পদ্ধতি',
   'First name *': 'নামের প্রথম অংশ *',
   'Last name *': 'নামের শেষ অংশ *',
@@ -238,7 +245,8 @@ export const bn = {
   'Postcode *': 'পোস্টকোড *',
   'Phone *': 'ফোন *',
   'Order notes (optional)': 'অর্ডার নোট (ঐচ্ছিক)',
-  'Notes about your order, e.g. special notes for delivery.': 'অর্ডার নিয়ে কিছু বলার থাকলে লিখুন, যেমন ডেলিভারির নির্দেশনা।',
+  'Notes about your order, e.g. special notes for delivery.':
+    'অর্ডার নিয়ে কিছু বলার থাকলে লিখুন, যেমন ডেলিভারির নির্দেশনা।',
   'Your order': 'আপনার অর্ডার',
   'Have a coupon?': 'কুপন আছে?',
   'Coupon code': 'কুপন কোড',
@@ -251,7 +259,8 @@ export const bn = {
   'Pay from your mobile wallet.': 'মোবাইল ওয়ালেট থেকে পেমেন্ট করুন।',
   Nagad: 'নগদ',
   'Pay from your Nagad wallet.': 'নগদ ওয়ালেট থেকে পেমেন্ট করুন।',
-  'Cards, mobile banking and internet banking.': 'কার্ড, মোবাইল ব্যাংকিং ও ইন্টারনেট ব্যাংকিং।',
+  'Cards, mobile banking and internet banking.':
+    'কার্ড, মোবাইল ব্যাংকিং ও ইন্টারনেট ব্যাংকিং।',
   'Pay by card with Stripe.': 'Stripe দিয়ে কার্ডে পেমেন্ট করুন।',
   'Pay with your PayPal account.': 'PayPal অ্যাকাউন্ট দিয়ে পেমেন্ট করুন।',
   'I agree to the terms & conditions *': 'আমি শর্তাবলিতে সম্মত *',
@@ -261,11 +270,13 @@ export const bn = {
   'Please fill the required fields': 'প্রয়োজনীয় ঘরগুলো পূরণ করুন',
   'Please enter a coupon code': 'কুপন কোড লিখুন',
   'Coupon applied successfully.': 'কুপন প্রয়োগ হয়েছে।',
-  'We sent a code to your phone - enter it to confirm the order': 'আপনার ফোনে একটি কোড পাঠানো হয়েছে — অর্ডার নিশ্চিত করতে সেটি দিন',
+  'We sent a code to your phone - enter it to confirm the order':
+    'আপনার ফোনে একটি কোড পাঠানো হয়েছে — অর্ডার নিশ্চিত করতে সেটি দিন',
   'Order Received': 'অর্ডার গৃহীত',
   'Order received': 'অর্ডার গৃহীত',
   'Thank you for your order!': 'অর্ডারের জন্য ধন্যবাদ!',
-  "We've received your order and emailed you a confirmation with all the details.": 'আমরা আপনার অর্ডার পেয়েছি এবং বিস্তারিতসহ নিশ্চিতকরণ ইমেইল পাঠিয়েছি।',
+  "We've received your order and emailed you a confirmation with all the details.":
+    'আমরা আপনার অর্ডার পেয়েছি এবং বিস্তারিতসহ নিশ্চিতকরণ ইমেইল পাঠিয়েছি।',
   'Order number': 'অর্ডার নম্বর',
   Date: 'তারিখ',
   Payment: 'পেমেন্ট',
@@ -274,18 +285,23 @@ export const bn = {
   'Shipping to': 'ডেলিভারির ঠিকানা',
   'What happens next': 'এরপর কী হবে',
   'Confirmation email': 'নিশ্চিতকরণ ইমেইল',
-  'Your order details are on their way to your inbox.': 'অর্ডারের বিস্তারিত আপনার ইনবক্সে যাচ্ছে।',
+  'Your order details are on their way to your inbox.':
+    'অর্ডারের বিস্তারিত আপনার ইনবক্সে যাচ্ছে।',
   'We pack your order': 'আমরা অর্ডার প্যাক করি',
-  "You'll get a tracking number as soon as it ships.": 'পাঠানোর সাথে সাথে ট্র্যাকিং নম্বর পাবেন।',
+  "You'll get a tracking number as soon as it ships.":
+    'পাঠানোর সাথে সাথে ট্র্যাকিং নম্বর পাবেন।',
   'Pay on delivery': 'ডেলিভারিতে পেমেন্ট',
   'Payment received': 'পেমেন্ট পাওয়া গেছে',
-  'Have an account? Follow this order any time in': 'অ্যাকাউন্ট আছে? এই অর্ডার যেকোনো সময় দেখুন',
+  'Have an account? Follow this order any time in':
+    'অ্যাকাউন্ট আছে? এই অর্ডার যেকোনো সময় দেখুন',
   'My orders': 'আমার অর্ডার',
   'No recent order': 'সাম্প্রতিক কোনো অর্ডার নেই',
-  'We could not find an order placed in this browser.': 'এই ব্রাউজারে দেওয়া কোনো অর্ডার পাওয়া যায়নি।',
+  'We could not find an order placed in this browser.':
+    'এই ব্রাউজারে দেওয়া কোনো অর্ডার পাওয়া যায়নি।',
   'Payment Cancelled': 'পেমেন্ট বাতিল',
   'Payment was not completed': 'পেমেন্ট সম্পন্ন হয়নি',
-  'Your payment was cancelled or could not be confirmed. No money has been taken.': 'আপনার পেমেন্ট বাতিল হয়েছে বা নিশ্চিত করা যায়নি। কোনো টাকা কাটা হয়নি।',
+  'Your payment was cancelled or could not be confirmed. No money has been taken.':
+    'আপনার পেমেন্ট বাতিল হয়েছে বা নিশ্চিত করা যায়নি। কোনো টাকা কাটা হয়নি।',
   'Try again': 'আবার চেষ্টা করুন',
   'Contact us': 'যোগাযোগ করুন',
   'Loading your order…': 'অর্ডার লোড হচ্ছে…',
@@ -313,7 +329,8 @@ export const bn = {
   'Items in this order': 'এই অর্ডারের আইটেম',
   'Something wrong with your delivery?': 'ডেলিভারিতে কোনো সমস্যা?',
   'Our support team is online from': 'আমাদের সাপোর্ট টিম অনলাইনে থাকে',
-  'Order not found. Please check your order number.': 'অর্ডার পাওয়া যায়নি। অর্ডার নম্বরটি আবার দেখুন।',
+  'Order not found. Please check your order number.':
+    'অর্ডার পাওয়া যায়নি। অর্ডার নম্বরটি আবার দেখুন।',
 
   // ---------- blog ----------
   'Read more': 'আরও পড়ুন',
@@ -329,7 +346,8 @@ export const bn = {
   Comment: 'মন্তব্য',
   Website: 'ওয়েবসাইট',
   'Post comment': 'মন্তব্য পাঠান',
-  'Thanks! Your comment is awaiting moderation.': 'ধন্যবাদ! আপনার মন্তব্য যাচাইয়ের অপেক্ষায়।',
+  'Thanks! Your comment is awaiting moderation.':
+    'ধন্যবাদ! আপনার মন্তব্য যাচাইয়ের অপেক্ষায়।',
   'Our editors share honest reviews, tutorials and the latest from the beauty world — written by makeup artists and skincare experts.':
     'আমাদের সম্পাদকেরা সৎ রিভিউ, টিউটোরিয়াল আর বিউটি জগতের সর্বশেষ খবর লেখেন — মেকআপ আর্টিস্ট ও স্কিনকেয়ার বিশেষজ্ঞদের হাতে।',
   'More posts': 'আরও পোস্ট',
@@ -372,14 +390,18 @@ export const bn = {
   'What we': 'আমরা যা',
   'Believe In': 'বিশ্বাস করি',
   'Clean Ingredients': 'বিশুদ্ধ উপাদান',
-  'Plant-based, organic ingredients chosen for skin that looks and feels healthy.': 'উদ্ভিজ্জ, অর্গানিক উপাদান — ত্বক দেখতে ও অনুভবে সুস্থ রাখতে।',
+  'Plant-based, organic ingredients chosen for skin that looks and feels healthy.':
+    'উদ্ভিজ্জ, অর্গানিক উপাদান — ত্বক দেখতে ও অনুভবে সুস্থ রাখতে।',
   'Kind Packaging': 'পরিবেশবান্ধব প্যাকেজিং',
-  'Refillable containers, recycled glass and plastic-free materials wherever we can.': 'যেখানে সম্ভব রিফিলযোগ্য পাত্র, রিসাইকেল করা কাচ আর প্লাস্টিকমুক্ত উপকরণ।',
+  'Refillable containers, recycled glass and plastic-free materials wherever we can.':
+    'যেখানে সম্ভব রিফিলযোগ্য পাত্র, রিসাইকেল করা কাচ আর প্লাস্টিকমুক্ত উপকরণ।',
   'Real Care': 'সত্যিকারের যত্ন',
-  'Our beauty experts are always ready to help you find what works for you.': 'আপনার জন্য কোনটা ভালো, খুঁজে দিতে আমাদের বিউটি বিশেষজ্ঞরা সবসময় প্রস্তুত।',
+  'Our beauty experts are always ready to help you find what works for you.':
+    'আপনার জন্য কোনটা ভালো, খুঁজে দিতে আমাদের বিউটি বিশেষজ্ঞরা সবসময় প্রস্তুত।',
   'Find your new favourite': 'আপনার নতুন প্রিয় প্রোডাক্ট খুঁজুন',
-  'Explore skincare, makeup, fragrance and hair care made with love.': 'যত্নে তৈরি স্কিনকেয়ার, মেকআপ, সুগন্ধি আর হেয়ারকেয়ার দেখুন।',
-  'Glamvish began with a simple idea: beauty products should be as kind to your skin as they are to look at. We were tired of long ingredient lists we couldn\'t pronounce, so we set out to make our own.':
+  'Explore skincare, makeup, fragrance and hair care made with love.':
+    'যত্নে তৈরি স্কিনকেয়ার, মেকআপ, সুগন্ধি আর হেয়ারকেয়ার দেখুন।',
+  "Glamvish began with a simple idea: beauty products should be as kind to your skin as they are to look at. We were tired of long ingredient lists we couldn't pronounce, so we set out to make our own.":
     'Glamvish শুরু হয়েছিল একটি সহজ ভাবনা থেকে: বিউটি প্রোডাক্ট দেখতে যেমন সুন্দর, ত্বকের জন্যও তেমন কোমল হওয়া উচিত। উচ্চারণ করা যায় না এমন লম্বা উপাদান-তালিকায় বিরক্ত হয়ে আমরা নিজেরাই বানাতে শুরু করি।',
   'Today we create skincare, makeup, fragrance and hair care with natural, carefully sourced ingredients — tested by real people and never on animals. Every formula is made to be gentle, effective and good for you and the environment.':
     'আজ আমরা প্রাকৃতিক, যত্নে সংগ্রহ করা উপাদানে স্কিনকেয়ার, মেকআপ, সুগন্ধি আর হেয়ারকেয়ার তৈরি করি — মানুষের ওপর পরীক্ষিত, কখনো প্রাণীর ওপর নয়। প্রতিটি ফর্মুলা কোমল, কার্যকর আর আপনার ও পরিবেশের জন্য ভালো।',
@@ -392,23 +414,28 @@ export const bn = {
   CEO: 'সিইও',
   'When we started Glamvish, we wanted to build a beauty brand we would trust ourselves. Today our community has grown beyond what we imagined, but our promise is the same: clean ingredients, beautiful results and products that respect both you and the planet.':
     'Glamvish শুরুর সময় আমরা এমন একটি বিউটি ব্র্যান্ড গড়তে চেয়েছিলাম, যাকে আমরা নিজেরাই বিশ্বাস করি। আজ আমাদের কমিউনিটি কল্পনার চেয়েও বড়, কিন্তু প্রতিশ্রুতি একই: বিশুদ্ধ উপাদান, সুন্দর ফল আর আপনার ও পৃথিবীর প্রতি শ্রদ্ধাশীল প্রোডাক্ট।',
-  "Thank you for being part of our story — we can't wait to share what's next.": 'আমাদের গল্পের অংশ হওয়ার জন্য ধন্যবাদ — সামনে কী আসছে, জানাতে আমরা উদগ্রীব।',
+  "Thank you for being part of our story — we can't wait to share what's next.":
+    'আমাদের গল্পের অংশ হওয়ার জন্য ধন্যবাদ — সামনে কী আসছে, জানাতে আমরা উদগ্রীব।',
   'All Natural': 'সম্পূর্ণ প্রাকৃতিক',
   'Top Quality': 'সেরা মান',
-  'Every product is dermatologically tested and made in certified facilities.': 'প্রতিটি প্রোডাক্ট চর্মরোগ বিশেষজ্ঞ দ্বারা পরীক্ষিত এবং সনদপ্রাপ্ত কারখানায় তৈরি।',
+  'Every product is dermatologically tested and made in certified facilities.':
+    'প্রতিটি প্রোডাক্ট চর্মরোগ বিশেষজ্ঞ দ্বারা পরীক্ষিত এবং সনদপ্রাপ্ত কারখানায় তৈরি।',
   '10% Cashback': '১০% ক্যাশব্যাক',
-  'Earn points on every order and spend them on your next favourite product.': 'প্রতিটি অর্ডারে পয়েন্ট পান, পরের প্রিয় প্রোডাক্টে খরচ করুন।',
+  'Earn points on every order and spend them on your next favourite product.':
+    'প্রতিটি অর্ডারে পয়েন্ট পান, পরের প্রিয় প্রোডাক্টে খরচ করুন।',
   'Our latest': 'আমাদের সর্বশেষ',
   News: 'খবর',
   'Makeup Artist': 'মেকআপ আর্টিস্ট',
   'Skincare Expert': 'স্কিনকেয়ার বিশেষজ্ঞ',
   'Hair Stylist': 'হেয়ার স্টাইলিস্ট',
-  'Passionate about natural beauty and helping every client feel confident in their own skin.': 'প্রাকৃতিক সৌন্দর্যের প্রতি অনুরাগী, প্রত্যেক গ্রাহককে নিজের ত্বকে আত্মবিশ্বাসী করে তুলতে আগ্রহী।',
+  'Passionate about natural beauty and helping every client feel confident in their own skin.':
+    'প্রাকৃতিক সৌন্দর্যের প্রতি অনুরাগী, প্রত্যেক গ্রাহককে নিজের ত্বকে আত্মবিশ্বাসী করে তুলতে আগ্রহী।',
   'Terms & Conditions': 'শর্তাবলি',
   'On this page': 'এই পাতায়',
   'This page is being updated.': 'এই পাতাটি হালনাগাদ হচ্ছে।',
   'Page not found': 'পাতাটি পাওয়া যায়নি',
-  "Sorry, the page you are looking for doesn't exist or has been moved. Try searching for a product instead.": 'দুঃখিত, আপনি যে পাতাটি খুঁজছেন সেটি নেই বা সরানো হয়েছে। বরং একটি প্রোডাক্ট খুঁজে দেখুন।',
+  "Sorry, the page you are looking for doesn't exist or has been moved. Try searching for a product instead.":
+    'দুঃখিত, আপনি যে পাতাটি খুঁজছেন সেটি নেই বা সরানো হয়েছে। বরং একটি প্রোডাক্ট খুঁজে দেখুন।',
   'Back to home': 'হোমে ফিরে যান',
   'Go to shop': 'শপে যান',
   'Track order': 'অর্ডার ট্র্যাক',
@@ -429,7 +456,8 @@ export const bn = {
   'Confirm password *': 'পাসওয়ার্ড আবার লিখুন *',
   'Passwords do not match.': 'পাসওয়ার্ড মেলেনি।',
   'Passwords do not match': 'পাসওয়ার্ড মেলেনি',
-  'I agree to the privacy policy & terms *': 'আমি প্রাইভেসি পলিসি ও শর্তাবলিতে সম্মত *',
+  'I agree to the privacy policy & terms *':
+    'আমি প্রাইভেসি পলিসি ও শর্তাবলিতে সম্মত *',
   'Please enter your phone number.': 'আপনার ফোন নম্বর দিন।',
   'Signed in successfully': 'সফলভাবে সাইন ইন হয়েছে',
   'Account created — welcome!': 'অ্যাকাউন্ট খোলা হয়েছে — স্বাগতম!',
@@ -437,7 +465,8 @@ export const bn = {
   'Forgot Password': 'পাসওয়ার্ড ভুলে গেছি',
   'Forgot password': 'পাসওয়ার্ড ভুলে গেছি',
   'Reset your password': 'পাসওয়ার্ড রিসেট করুন',
-  "Enter the email address you used to create your account and we'll send you a link to set a new password.": 'অ্যাকাউন্ট খোলার ইমেইলটি দিন, নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠিয়ে দেব।',
+  "Enter the email address you used to create your account and we'll send you a link to set a new password.":
+    'অ্যাকাউন্ট খোলার ইমেইলটি দিন, নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠিয়ে দেব।',
   'Send reset link': 'রিসেট লিংক পাঠান',
   'Check your inbox': 'ইনবক্স দেখুন',
   "If an account exists for that email, we've sent a link to reset your password. Didn't get it? Check your spam folder or try again.":
@@ -452,7 +481,8 @@ export const bn = {
   'Confirm new password *': 'নতুন পাসওয়ার্ড আবার লিখুন *',
   'Update password': 'পাসওয়ার্ড বদলান',
   'Password updated': 'পাসওয়ার্ড বদলানো হয়েছে',
-  'Your password has been changed. You can now sign in with your new password.': 'পাসওয়ার্ড বদলানো হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে সাইন ইন করতে পারবেন।',
+  'Your password has been changed. You can now sign in with your new password.':
+    'পাসওয়ার্ড বদলানো হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে সাইন ইন করতে পারবেন।',
 
   // ---------- account ----------
   'My Account': 'আমার অ্যাকাউন্ট',
@@ -529,12 +559,16 @@ export const bn = {
   Rejected: 'বাতিল হয়েছে',
   'No return requests yet.': 'এখনো কোনো ফেরতের অনুরোধ নেই।',
   'How returns work': 'ফেরত যেভাবে কাজ করে',
-  'Choose a delivered order and tell us what went wrong — within 30 days of delivery, even if the product is opened.': 'ডেলিভারি হওয়া একটি অর্ডার বাছুন আর সমস্যা জানান — ডেলিভারির ৩০ দিনের মধ্যে, প্রোডাক্ট খোলা হলেও।',
+  'Choose a delivered order and tell us what went wrong — within 30 days of delivery, even if the product is opened.':
+    'ডেলিভারি হওয়া একটি অর্ডার বাছুন আর সমস্যা জানান — ডেলিভারির ৩০ দিনের মধ্যে, প্রোডাক্ট খোলা হলেও।',
   'Send it back': 'ফেরত পাঠান',
-  'Pack the item and drop it off with the return label we email to you.': 'আইটেমটি প্যাক করে আমাদের ইমেইল করা রিটার্ন লেবেলসহ জমা দিন।',
+  'Pack the item and drop it off with the return label we email to you.':
+    'আইটেমটি প্যাক করে আমাদের ইমেইল করা রিটার্ন লেবেলসহ জমা দিন।',
   'Get your refund': 'রিফান্ড পান',
-  'Once we receive and check the item, we refund your original payment method.': 'আইটেম পেয়ে যাচাই করার পর আগের পেমেন্ট মাধ্যমে রিফান্ড দিই।',
-  'Choose the items you want to send back and tell us why.': 'কোন আইটেম ফেরত দিতে চান বাছুন আর কারণ জানান।',
+  'Once we receive and check the item, we refund your original payment method.':
+    'আইটেম পেয়ে যাচাই করার পর আগের পেমেন্ট মাধ্যমে রিফান্ড দিই।',
+  'Choose the items you want to send back and tell us why.':
+    'কোন আইটেম ফেরত দিতে চান বাছুন আর কারণ জানান।',
   'Back to my returns': 'আমার ফেরতে ফিরে যান',
   'Order *': 'অর্ডার *',
   'Items to return *': 'ফেরতের আইটেম *',
@@ -547,7 +581,8 @@ export const bn = {
   'Tell us more (optional)': 'আরও কিছু বলুন (ঐচ্ছিক)',
   'Describe the problem with the product': 'প্রোডাক্টের সমস্যাটি লিখুন',
   'Photos (optional)': 'ছবি (ঐচ্ছিক)',
-  'Add photos if the product arrived damaged.': 'প্রোডাক্ট ভাঙা অবস্থায় এলে ছবি দিন।',
+  'Add photos if the product arrived damaged.':
+    'প্রোডাক্ট ভাঙা অবস্থায় এলে ছবি দিন।',
   'I have read the': 'আমি পড়েছি',
   'return policy': 'রিটার্ন পলিসি',
   'Submit return request': 'ফেরতের অনুরোধ পাঠান',
@@ -557,15 +592,20 @@ export const bn = {
   "We'll email you a return label shortly.": 'শিগগিরই রিটার্ন লেবেল ইমেইল করব।',
   'My returns': 'আমার ফেরত',
   "This order can't be returned": 'এই অর্ডার ফেরত দেওয়া যাবে না',
-  'This order has already been returned. An order can be returned only once.': 'এই অর্ডারটি আগেই ফেরত দেওয়া হয়েছে। একটি অর্ডার শুধু একবারই ফেরত দেওয়া যায়।',
-  'Everything in this order has already been returned.': 'এই অর্ডারের সব পণ্য আগেই ফেরত এসেছে।',
-  'Only a delivered order can be returned.': 'শুধু ডেলিভারি হওয়া অর্ডার ফেরত দেওয়া যায়।',
-  'This shop does not take returns online. Please contact the shop.': 'এই দোকান অনলাইনে ফেরত নেয় না। দোকানের সাথে যোগাযোগ করুন।',
+  'This order has already been returned. An order can be returned only once.':
+    'এই অর্ডারটি আগেই ফেরত দেওয়া হয়েছে। একটি অর্ডার শুধু একবারই ফেরত দেওয়া যায়।',
+  'Everything in this order has already been returned.':
+    'এই অর্ডারের সব পণ্য আগেই ফেরত এসেছে।',
+  'Only a delivered order can be returned.':
+    'শুধু ডেলিভারি হওয়া অর্ডার ফেরত দেওয়া যায়।',
+  'This shop does not take returns online. Please contact the shop.':
+    'এই দোকান অনলাইনে ফেরত নেয় না। দোকানের সাথে যোগাযোগ করুন।',
   'My Wishlist': 'আমার উইশলিস্ট',
   'Saved items': 'সেভ করা আইটেম',
   'products in your wishlist': 'টি প্রোডাক্ট আপনার উইশলিস্টে',
   'Your wishlist is empty': 'আপনার উইশলিস্ট খালি',
-  'Tap the heart on any product to save it here for later.': 'পরে দেখার জন্য যেকোনো প্রোডাক্টের হার্টে চাপুন।',
+  'Tap the heart on any product to save it here for later.':
+    'পরে দেখার জন্য যেকোনো প্রোডাক্টের হার্টে চাপুন।',
   Other: 'অন্যান্য',
   'Full name *': 'পুরো নাম *',
   'Profile information': 'প্রোফাইলের তথ্য',
@@ -576,7 +616,8 @@ export const bn = {
   Female: 'নারী',
   Male: 'পুরুষ',
   'Prefer not to say': 'বলতে চাই না',
-  'Email me about new products and offers': 'নতুন প্রোডাক্ট ও অফারের ইমেইল পাঠান',
+  'Email me about new products and offers':
+    'নতুন প্রোডাক্ট ও অফারের ইমেইল পাঠান',
   'Save changes': 'পরিবর্তন সেভ করুন',
   'Change password': 'পাসওয়ার্ড বদলান',
   'Current password *': 'বর্তমান পাসওয়ার্ড *',
@@ -585,8 +626,10 @@ export const bn = {
   'Delete your account': 'আপনার অ্যাকাউন্ট মুছুন',
   "This can't be undone.": 'এটি আর ফেরানো যাবে না।',
   'When you delete your account:': 'অ্যাকাউন্ট মুছলে:',
-  'Your profile and wishlist are removed.': 'আপনার প্রোফাইল আর উইশলিস্ট মুছে যাবে।',
-  'You will be signed out on all devices.': 'সব ডিভাইস থেকে সাইন আউট হয়ে যাবেন।',
+  'Your profile and wishlist are removed.':
+    'আপনার প্রোফাইল আর উইশলিস্ট মুছে যাবে।',
+  'You will be signed out on all devices.':
+    'সব ডিভাইস থেকে সাইন আউট হয়ে যাবেন।',
   'Confirm deletion': 'মোছা নিশ্চিত করুন',
   'Reason for leaving *': 'চলে যাওয়ার কারণ *',
   "I don't shop here any more": 'এখানে আর কেনাকাটা করি না',
@@ -594,13 +637,17 @@ export const bn = {
   'Too many emails': 'অনেক বেশি ইমেইল',
   'Privacy concerns': 'গোপনীয়তার উদ্বেগ',
   'Your password *': 'আপনার পাসওয়ার্ড *',
-  'Anything we could do better? (optional)': 'আমরা কী ভালো করতে পারতাম? (ঐচ্ছিক)',
-  'I understand that my account and data will be permanently deleted.': 'আমি বুঝেছি যে আমার অ্যাকাউন্ট ও তথ্য স্থায়ীভাবে মুছে যাবে।',
+  'Anything we could do better? (optional)':
+    'আমরা কী ভালো করতে পারতাম? (ঐচ্ছিক)',
+  'I understand that my account and data will be permanently deleted.':
+    'আমি বুঝেছি যে আমার অ্যাকাউন্ট ও তথ্য স্থায়ীভাবে মুছে যাবে।',
   'Delete my account': 'আমার অ্যাকাউন্ট মুছুন',
   'Your account has been deleted': 'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে',
-  'Online · usually replies in a few minutes': 'অনলাইন · সাধারণত কয়েক মিনিটে উত্তর দেয়',
+  'Online · usually replies in a few minutes':
+    'অনলাইন · সাধারণত কয়েক মিনিটে উত্তর দেয়',
   Today: 'আজ',
-  'Hi! 👋 How can we help you today?': 'হ্যালো! 👋 আজ কীভাবে সাহায্য করতে পারি?',
+  'Hi! 👋 How can we help you today?':
+    'হ্যালো! 👋 আজ কীভাবে সাহায্য করতে পারি?',
   'Track my order': 'আমার অর্ডার ট্র্যাক',
   'Return an item': 'আইটেম ফেরত',
   'Payment issue': 'পেমেন্ট সমস্যা',
@@ -617,20 +664,26 @@ export const bn = {
   'Download PDF': 'PDF ডাউনলোড',
   'Cancel order': 'অর্ডার বাতিল',
   'Your order has been cancelled': 'আপনার অর্ডার বাতিল হয়েছে',
-  'Only pending, unpaid orders can be cancelled. Please contact the store for help with this order.': 'শুধু পেন্ডিং ও অপরিশোধিত অর্ডার বাতিল করা যায়। এই অর্ডারের জন্য দোকানের সাথে যোগাযোগ করুন।',
-  'Order not found. Please check your order number and phone number.': 'অর্ডার পাওয়া যায়নি। অর্ডার নম্বর আর ফোন নম্বর আবার দেখুন।',
+  'Only pending, unpaid orders can be cancelled. Please contact the store for help with this order.':
+    'শুধু পেন্ডিং ও অপরিশোধিত অর্ডার বাতিল করা যায়। এই অর্ডারের জন্য দোকানের সাথে যোগাযোগ করুন।',
+  'Order not found. Please check your order number and phone number.':
+    'অর্ডার পাওয়া যায়নি। অর্ডার নম্বর আর ফোন নম্বর আবার দেখুন।',
   'Mobile banking (bKash / Nagad)': 'মোবাইল ব্যাংকিং (বিকাশ / নগদ)',
   'Bank transfer': 'ব্যাংক ট্রান্সফার',
   'Refund to': 'টাকা ফেরত যাবে',
   'You can add up to 4 photos': 'সর্বোচ্চ ৪টি ছবি দিতে পারবেন',
-  'Add up to 4 photos if the product arrived damaged.': 'পণ্য ক্ষতিগ্রস্ত অবস্থায় এলে সর্বোচ্চ ৪টি ছবি দিন।',
-  'You can no longer see your order history.': 'আপনার অর্ডারের ইতিহাস আর দেখা যাবে না।',
+  'Add up to 4 photos if the product arrived damaged.':
+    'পণ্য ক্ষতিগ্রস্ত অবস্থায় এলে সর্বোচ্চ ৪টি ছবি দিন।',
+  'You can no longer see your order history.':
+    'আপনার অর্ডারের ইতিহাস আর দেখা যাবে না।',
 
   // ---------- home, team, product ----------
   'Something special for you': 'আপনার জন্য বিশেষ কিছু',
-  'Hand-picked favourites — grab them while stocks last.': 'বাছাই করা প্রিয় পণ্য — স্টক থাকতে থাকতে নিয়ে নিন।',
+  'Hand-picked favourites — grab them while stocks last.':
+    'বাছাই করা প্রিয় পণ্য — স্টক থাকতে থাকতে নিয়ে নিন।',
   'Fast Delivery': 'দ্রুত ডেলিভারি',
-  'Your order is packed with care and on its way to you quickly.': 'আপনার অর্ডার যত্ন করে প্যাক হয়ে দ্রুত আপনার কাছে পৌঁছায়।',
+  'Your order is packed with care and on its way to you quickly.':
+    'আপনার অর্ডার যত্ন করে প্যাক হয়ে দ্রুত আপনার কাছে পৌঁছায়।',
   // a variant product: pick a shade / size on the product page
   'Select options': 'অপশন বাছাই করুন',
   'Loading options…': 'অপশন লোড হচ্ছে…',
@@ -642,22 +695,30 @@ export const bn = {
   'Pay now': 'এখনই পেমেন্ট করুন',
   'Opening the payment…': 'পেমেন্ট খোলা হচ্ছে…',
   'Go to checkout': 'চেকআউটে যান',
-  'This order was cancelled because it was not paid in time. Please place a new order - your cart still has the items.': 'সময়মতো পেমেন্ট না হওয়ায় এই অর্ডারটি বাতিল হয়েছে। নতুন করে অর্ডার দিন - আপনার কার্টে পণ্যগুলো এখনও আছে।',
-  'The payment could not be started. Please try again.': 'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন।',
-  'The payment could not be started. Please try again or choose another payment method.': 'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন অথবা অন্য পেমেন্ট পদ্ধতি বেছে নিন।',
+  'This order was cancelled because it was not paid in time. Please place a new order - your cart still has the items.':
+    'সময়মতো পেমেন্ট না হওয়ায় এই অর্ডারটি বাতিল হয়েছে। নতুন করে অর্ডার দিন - আপনার কার্টে পণ্যগুলো এখনও আছে।',
+  'The payment could not be started. Please try again.':
+    'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন।',
+  'The payment could not be started. Please try again or choose another payment method.':
+    'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন অথবা অন্য পেমেন্ট পদ্ধতি বেছে নিন।',
   'This order is already paid.': 'এই অর্ডারের পেমেন্ট আগেই হয়ে গেছে।',
-  'This order was cancelled because it was not paid in time. Please place a new order.': 'সময়মতো পেমেন্ট না হওয়ায় এই অর্ডারটি বাতিল হয়েছে। নতুন করে অর্ডার দিন।',
-  'This payment method is currently unavailable.': 'এই পেমেন্ট পদ্ধতিটি এখন বন্ধ আছে।',
+  'This order was cancelled because it was not paid in time. Please place a new order.':
+    'সময়মতো পেমেন্ট না হওয়ায় এই অর্ডারটি বাতিল হয়েছে। নতুন করে অর্ডার দিন।',
+  'This payment method is currently unavailable.':
+    'এই পেমেন্ট পদ্ধতিটি এখন বন্ধ আছে।',
   'PayPal charges in US dollars:': 'PayPal মার্কিন ডলারে চার্জ করে:',
   'Order total:': 'অর্ডারের মোট:',
   'Rate:': 'রেট:',
-  'This order is not paid yet. Choose a payment method and pay now - an unpaid online order is cancelled automatically after an hour.': 'এই অর্ডারের পেমেন্ট এখনো হয়নি। একটি পেমেন্ট পদ্ধতি বেছে নিয়ে এখনই পেমেন্ট করুন - পেমেন্ট না হলে অনলাইন অর্ডার এক ঘণ্টা পরে নিজে থেকেই বাতিল হয়ে যায়।',
+  'This order is not paid yet. Choose a payment method and pay now - an unpaid online order is cancelled automatically after an hour.':
+    'এই অর্ডারের পেমেন্ট এখনো হয়নি। একটি পেমেন্ট পদ্ধতি বেছে নিয়ে এখনই পেমেন্ট করুন - পেমেন্ট না হলে অনলাইন অর্ডার এক ঘণ্টা পরে নিজে থেকেই বাতিল হয়ে যায়।',
 
   // ---------- blog ----------
   'Show all posts': 'সব পোস্ট দেখুন',
   'Your email is never shown.': 'আপনার ইমেইল কখনো দেখানো হয় না।',
-  'Save my name and email in this browser for the next time I comment.': 'পরের মন্তব্যের জন্য আমার নাম ও ইমেইল এই ব্রাউজারে সেভ রাখুন।',
-  'Thanks! Your comment will appear once it is approved.': 'ধন্যবাদ! অনুমোদনের পর আপনার মন্তব্য দেখা যাবে।',
+  'Save my name and email in this browser for the next time I comment.':
+    'পরের মন্তব্যের জন্য আমার নাম ও ইমেইল এই ব্রাউজারে সেভ রাখুন।',
+  'Thanks! Your comment will appear once it is approved.':
+    'ধন্যবাদ! অনুমোদনের পর আপনার মন্তব্য দেখা যাবে।',
 
   // ---------- policies ----------
   'Return Policy': 'রিটার্ন নীতি',
@@ -674,36 +735,65 @@ export const bn = {
   Unmute: 'শব্দ চালু',
   Play: 'চালান',
   'Previous reel': 'আগের রিল',
-  'Next reel': 'পরের রিল',
-};
+  'Next reel': 'পরের রিল'
+}
 
 /* Text with numbers / names inside: [pattern, (match) => Bangla]. */
 export const bnPatterns = [
-  [/^Showing (\d+)–(\d+) of (\d+) results$/, (m) => `${m[3]}টির মধ্যে ${m[1]}–${m[2]} দেখানো হচ্ছে`],
-  [/^Showing (\d+)–(\d+) of (\d+) orders$/, (m) => `${m[3]}টি অর্ডারের মধ্যে ${m[1]}–${m[2]}`],
-  [/^Price: (.+) — (.+)$/, (m) => `দাম: ${m[1]} — ${m[2]}`],
-  [/^Qty (\d+)$/, (m) => `পরিমাণ ${m[1]}`],
-  [/^(\d+) comments?$/, (m) => `${m[1]}টি মন্তব্য`],
-  [/^Category: (.+)$/, (m) => `ক্যাটাগরি: ${m[1]}`],
-  [/^Tag: (.+)$/, (m) => `ট্যাগ: ${m[1]}`],
-  [/^The return period for this order ended on (.+)\.$/, (m) => `এই অর্ডার ফেরতের সময় শেষ হয়েছে ${m[1]}-এ।`],
-  [/^Qty (\d+) · (.+)$/, (m) => `পরিমাণ ${m[1]} · ${m[2]}`],
-  [/^(\d+) items?$/, (m) => `${m[1]}টি আইটেম`],
-  [/^Inside (.+)$/, (m) => `${m[1]}-এর ভেতরে`],
-  [/^Outside (.+)$/, (m) => `${m[1]}-এর বাইরে`],
-  [/^Reviews\((\d+)\)$/, (m) => `রিভিউ(${m[1]})`],
-  [/^Be the first to review “(.+)”$/, (m) => `“${m[1]}”-এর প্রথম রিভিউ দিন`],
-  [/^Free shipping on orders over (.+)\.$/, (m) => `${m[1]}-এর বেশি অর্ডারে ফ্রি ডেলিভারি।`],
-  [/^Placed on (.+)$/, (m) => `অর্ডারের তারিখ ${m[1]}`],
-  [/^Paid on (.+)$/, (m) => `পরিশোধ: ${m[1]}`],
-  [/^Have (.+) ready when your parcel arrives\.$/, (m) => `পার্সেল এলে ${m[1]} প্রস্তুত রাখুন।`],
-  [/^Your payment of (.+) is confirmed\.$/, (m) => `আপনার ${m[1]} পেমেন্ট নিশ্চিত হয়েছে।`],
-  [/^Enter the code sent to (.+)$/, (m) => `${m[1]}-এ পাঠানো কোডটি দিন`],
-  [/^Search results for “(.+)”$/, (m) => `“${m[1]}”-এর ফলাফল`],
-  [/^By (.+)$/, (m) => `লিখেছেন ${m[1]}`],
+  [
+    /^Showing (\d+)–(\d+) of (\d+) results$/,
+    m => `${m[3]}টির মধ্যে ${m[1]}–${m[2]} দেখানো হচ্ছে`
+  ],
+  [
+    /^Showing (\d+)–(\d+) of (\d+) orders$/,
+    m => `${m[3]}টি অর্ডারের মধ্যে ${m[1]}–${m[2]}`
+  ],
+  [/^Price: (.+) — (.+)$/, m => `দাম: ${m[1]} — ${m[2]}`],
+  [/^Qty (\d+)$/, m => `পরিমাণ ${m[1]}`],
+  [/^(\d+) comments?$/, m => `${m[1]}টি মন্তব্য`],
+  [/^Category: (.+)$/, m => `ক্যাটাগরি: ${m[1]}`],
+  [/^Tag: (.+)$/, m => `ট্যাগ: ${m[1]}`],
+  [
+    /^The return period for this order ended on (.+)\.$/,
+    m => `এই অর্ডার ফেরতের সময় শেষ হয়েছে ${m[1]}-এ।`
+  ],
+  [/^Qty (\d+) · (.+)$/, m => `পরিমাণ ${m[1]} · ${m[2]}`],
+  [/^(\d+) items?$/, m => `${m[1]}টি আইটেম`],
+  [/^Inside (.+)$/, m => `${m[1]}-এর ভেতরে`],
+  [/^Outside (.+)$/, m => `${m[1]}-এর বাইরে`],
+  [/^Reviews\((\d+)\)$/, m => `রিভিউ(${m[1]})`],
+  [/^Be the first to review “(.+)”$/, m => `“${m[1]}”-এর প্রথম রিভিউ দিন`],
+  [
+    /^Free shipping on orders over (.+)\.$/,
+    m => `${m[1]}-এর বেশি অর্ডারে ফ্রি ডেলিভারি।`
+  ],
+  [/^Placed on (.+)$/, m => `অর্ডারের তারিখ ${m[1]}`],
+  [/^Paid on (.+)$/, m => `পরিশোধ: ${m[1]}`],
+  [
+    /^Have (.+) ready when your parcel arrives\.$/,
+    m => `পার্সেল এলে ${m[1]} প্রস্তুত রাখুন।`
+  ],
+  [
+    /^Your payment of (.+) is confirmed\.$/,
+    m => `আপনার ${m[1]} পেমেন্ট নিশ্চিত হয়েছে।`
+  ],
+  [/^Enter the code sent to (.+)$/, m => `${m[1]}-এ পাঠানো কোডটি দিন`],
+  [/^Search results for “(.+)”$/, m => `“${m[1]}”-এর ফলাফল`],
+  [/^By (.+)$/, m => `লিখেছেন ${m[1]}`],
   [/^Read more about (.+)$/, () => 'আরও পড়ুন'],
-  [/^(.+) Support$/, (m) => `${m[1]} সাপোর্ট`],
-  [/^Choose a new password for your (.+) account\.$/, (m) => `আপনার ${m[1]} অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।`],
-  [/^Deleting your account permanently removes your personal data from (.+)\.$/, (m) => `অ্যাকাউন্ট মুছলে ${m[1]} থেকে আপনার ব্যক্তিগত তথ্য স্থায়ীভাবে মুছে যাবে।`],
-  [/^Thank you for shopping with (.+)! Questions about this invoice\? Email (.+)\.$/, (m) => `${m[1]}-এ কেনাকাটার জন্য ধন্যবাদ! এই ইনভয়েস নিয়ে প্রশ্ন থাকলে ইমেইল করুন ${m[2]}।`],
-];
+  [/^(.+) Support$/, m => `${m[1]} সাপোর্ট`],
+  [
+    /^Choose a new password for your (.+) account\.$/,
+    m => `আপনার ${m[1]} অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।`
+  ],
+  [
+    /^Deleting your account permanently removes your personal data from (.+)\.$/,
+    m =>
+      `অ্যাকাউন্ট মুছলে ${m[1]} থেকে আপনার ব্যক্তিগত তথ্য স্থায়ীভাবে মুছে যাবে।`
+  ],
+  [
+    /^Thank you for shopping with (.+)! Questions about this invoice\? Email (.+)\.$/,
+    m =>
+      `${m[1]}-এ কেনাকাটার জন্য ধন্যবাদ! এই ইনভয়েস নিয়ে প্রশ্ন থাকলে ইমেইল করুন ${m[2]}।`
+  ]
+]
