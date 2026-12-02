@@ -16,11 +16,77 @@ import { fullName, longDate, niceDate } from '@/utils/format';
 import { money } from '@/utils/product';
 import { logoSrc } from '@/utils/images';
 import { PayAgain } from '@/views/PaymentReturn';
+import SendMoneyFields, { emptySendMoney, sendMoneyPayload } from '@/components/common/SendMoneyFields';
 
 // the API finds an order by its numeric id (orders/details/{id})
 const orderHref = (o) => `/account/orders/${o.id}`;
-const PAY = { 'Cash On Delivery': 'Cash on delivery', SSL: 'Card payment', Stripe: 'Card payment', AamarPay: 'Card payment', Paypal: 'PayPal', Bkash: 'bKash', Nagad: 'Nagad' };
+const PAY = { 'Cash On Delivery': 'Cash on delivery', SSL: 'Card payment', Stripe: 'Card payment', AamarPay: 'Card payment', Paypal: 'PayPal', Bkash: 'bKash', Nagad: 'Nagad', 'Send Money': 'Mobile banking (Send Money)' };
 const payLabel = (o) => o.payment_method || PAY[o.payment_type] || o.payment_type || '';
+// Send Money: a word for the orders table under the status
+const SEND_MONEY_NOTE = { Pending: 'Payment being checked', Rejected: 'Payment not accepted' };
+
+/**
+ * "Mobile banking (Send Money)" on the order page: where the payment stands - being checked,
+ * approved (the rest is paid on delivery) or not accepted (the store's reason) - and, when it
+ * was not accepted, the same fields as the checkout to send a new one.
+ */
+function SendMoneyStatus({ order: o, onSent }) {
+  const { currencySymbol, sendMoney } = useBusiness();
+  const toast = useToast();
+  const due = Number(o.due_amount) || 0;
+  const [value, setValue] = useState(() => emptySendMoney(due));
+  const [busy, setBusy] = useState(false);
+  const s = o.send_money || {};
+  const m = (n) => money(n, currencySymbol);
+
+  const resend = async (e) => {
+    e.preventDefault();
+    if (!e.currentTarget.checkValidity()) { e.currentTarget.classList.add('was-validated'); toast('Please fill the required fields'); return; }
+    setBusy(true);
+    try {
+      await account.resendSendMoney(o.id, sendMoneyPayload(value));
+      toast('Thank you. We are checking your payment.');
+      onSent();
+    } catch (err) {
+      toast(parseApiError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const state = s.status === 'Approved' ? 'is-approved' : s.status === 'Rejected' ? 'is-rejected' : '';
+  const icon = s.status === 'Approved' ? 'bi-check-circle' : s.status === 'Rejected' ? 'bi-x-circle' : 'bi-hourglass-split';
+
+  return (
+    <div className="gv-box" id="pay">
+      <h2 className="gv-dash-title">Mobile banking payment</h2>
+      {s.status ? (
+        <div className={`gv-sendmoney-status ${state}`}>
+          <i className={`bi ${icon}`}></i>
+          <div>
+            {s.status === 'Pending' ? <b>We are checking your payment.</b> : null}
+            {s.status === 'Approved' ? <b>Your payment has been accepted.</b> : null}
+            {s.status === 'Rejected' ? <b>Your payment was not accepted.</b> : null}
+            <div>
+              {m(s.amount)} · <span data-no-i18n="">{s.sent_to} {s.sent_to_number}</span> · TrxID <b data-no-i18n="">{s.transaction_id}</b>
+            </div>
+            {s.status === 'Rejected' && s.reject_reason ? <div><span>Reason:</span> <span data-no-i18n="">{s.reject_reason}</span></div> : null}
+            {s.status === 'Approved' && due > 0 ? <div><span>Pay the rest on delivery:</span> <b>{m(due)}</b></div> : null}
+          </div>
+        </div>
+      ) : null}
+
+      {s.can_resubmit && sendMoney ? (
+        <form className="gv-form mt-3" noValidate onSubmit={resend}>
+          <p className="mb-0">Please send the payment again and give the new details below.</p>
+          <SendMoneyFields accounts={sendMoney.accounts} minAmount={sendMoney.min_amount} total={due}
+            symbol={currencySymbol} value={value} onChange={setValue} idPrefix={`sm-${o.id}`} />
+          <button type="submit" className="btn-gv btn-gv-dark mt-3" disabled={busy}>{busy ? 'Sending…' : 'Send payment details'}</button>
+        </form>
+      ) : null}
+    </div>
+  );
+}
 
 /** The orders table (dashboard + order history). */
 function OrdersTable({ orders = [], symbol }) {
@@ -40,6 +106,8 @@ function OrdersTable({ orders = [], symbol }) {
               <td>
                 <StatusBadge status={o.sale_status} />
                 {o.can_pay_online ? <small className="gv-unpaid-note">Not paid yet</small> : null}
+                {o.sale_status !== 'Cancelled' && SEND_MONEY_NOTE[o.send_money?.status]
+                  ? <small className="gv-unpaid-note">{SEND_MONEY_NOTE[o.send_money.status]}</small> : null}
               </td>
               <td>
                 <div className="gv-row-actions">
@@ -241,6 +309,8 @@ export function OrderDetails({ id }) {
         </div>
       ) : null}
 
+      {o.send_money && o.sale_status !== 'Cancelled' ? <SendMoneyStatus order={o} onSent={reload} /> : null}
+
       <div className="row g-4">
         <div className="col-xl-8">
           <div className="gv-box h-100">
@@ -273,7 +343,11 @@ export function OrderDetails({ id }) {
             <div className="row-line"><span>Tax</span><span>{m(0)}</span></div>
             <div className="row-line total"><span>Total</span><span>{m(o.total_amount)}</span></div>
             <div className="gv-pay-info"><i className="bi bi-credit-card"></i>
-              <div><b>{payLabel(o)}</b><small>{o.sale_paid_status === 'Paid' ? `Paid on ${niceDate(o.date)}` : 'Not paid yet'}</small></div>
+              <div><b>{payLabel(o)}</b><small>{o.sale_paid_status === 'Paid'
+                ? `Paid on ${niceDate(o.date)}`
+                : Number(o.paid_amount) > 0
+                  ? <><span>Paid</span> {m(o.paid_amount)} · <span>Due</span> {m(o.due_amount)}</>
+                  : 'Not paid yet'}</small></div>
             </div>
           </div>
         </div>
@@ -298,7 +372,8 @@ export function OrderDetails({ id }) {
         <Link href="/account/orders" className="btn-gv"><i className="bi bi-arrow-left"></i>Back to orders</Link>
         <Link href={`${orderHref(o)}/invoice`} className="btn-gv"><i className="bi bi-receipt"></i>View invoice</Link>
         <button type="button" className="btn-gv" onClick={downloadPdf}><i className="bi bi-download"></i>Download PDF</button>
-        {o.sale_status === 'Pending' && o.sale_paid_status !== 'Paid' ? (
+        {/* the API's own rule (pending, unpaid, not with a courier, no money sent) */}
+        {o.can_cancel ? (
           <button type="button" className="btn-gv" disabled={busy} onClick={cancel}><i className="bi bi-x-circle"></i>Cancel order</button>
         ) : null}
         <Link href="/account/chat" className="btn-gv btn-gv-dark"><i className="bi bi-chat-dots"></i>Need help?</Link>

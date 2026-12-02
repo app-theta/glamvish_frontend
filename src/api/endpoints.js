@@ -1,4 +1,4 @@
-import { get, post, postForm, postRaw, del } from './client';
+import { get, post, postForm, postFormRaw, postRaw, del } from './client';
 
 /* Every storefront endpoint of the Glamvish Laravel API (routes/apifrontend.php, routes/api.php),
    one function each. Paths are relative to /api. */
@@ -69,7 +69,8 @@ export const cart = {
 export const checkout = {
   sendOtp: (data) => post(`${F}/checkout/otp/send`, data), // { phone }
   verifyOtp: (data) => post(`${F}/checkout/otp/verify`, data), // { phone, otp_code }
-  place: (data) => postRaw(`${F}/checkout`, data),
+  // multipart when a Send Money screenshot comes along (manual_screenshot: File)
+  place: (data) => (data?.manual_screenshot ? postFormRaw : postRaw)(`${F}/checkout`, data),
   draft: (data) => post(`${F}/checkout/draft/create-or-update`, data),
   // "Pay now" for an unpaid online order: { unique_code, token, payment_type? } -> { payment_url }
   pay: (data) => post(`${F}/checkout/pay`, data),
@@ -103,6 +104,9 @@ export const account = {
   orderReturns: (orderId) => get(`${F}/orders/${orderId}/returns`),
   // { items: [{sale_product_id, quantity}], sale_return_reason_id, note, refund_to, images: File[] } - multipart when photos come along
   requestReturn: (orderId, data) => (data?.images?.length ? postForm : post)(`${F}/orders/${orderId}/returns`, data),
+  // Send Money: a new payment after the store rejected the last one
+  // { manual_account_id, manual_sender_number, manual_transaction_id, manual_amount, manual_screenshot: File }
+  resendSendMoney: (orderId, data) => postForm(`${F}/orders/${orderId}/send-money`, data),
   returnReasons: () => get(`${F}/return-reasons`),
   returns: (params) => get(`${F}/returns`, params),
   wishlist: () => get(`${F}/wishlist`),

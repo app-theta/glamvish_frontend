@@ -2107,6 +2107,123 @@ img {
   margin-bottom: 0;
 }
 
+/* "Mobile banking (Send Money)": the store's numbers and what the customer sent */
+.gv-sendmoney {
+  margin-top: 18px;
+  padding: 18px;
+  background: var(--gv-bg);
+}
+
+.gv-sendmoney-help {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.gv-sendmoney-help i {
+  color: var(--gv-primary-dark);
+  margin-top: 2px;
+}
+
+.gv-sendmoney-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.gv-sendmoney-number {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 12px 14px;
+  background: var(--gv-white);
+  border: 1px solid var(--gv-border);
+  cursor: pointer;
+}
+
+.gv-sendmoney-number.active {
+  border-color: var(--gv-dark);
+}
+
+.gv-sendmoney-number input {
+  accent-color: var(--gv-dark);
+  grid-row: span 2;
+}
+
+.gv-sendmoney-name {
+  font-weight: 500;
+}
+
+.gv-sendmoney-phone {
+  grid-column: 2;
+  font-size: 18px;
+  letter-spacing: .04em;
+}
+
+.gv-sendmoney-copy {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  border: 1px solid var(--gv-border);
+  background: var(--gv-white);
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
+.gv-sendmoney-copy:hover {
+  border-color: var(--gv-dark);
+}
+
+.gv-sendmoney-number small {
+  grid-column: 2 / span 2;
+  color: var(--gv-muted);
+  margin-top: 4px;
+}
+
+.gv-sendmoney-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--gv-muted);
+}
+
+.gv-sendmoney-hint b {
+  color: var(--gv-text);
+  font-weight: 500;
+}
+
+.gv-sendmoney-preview {
+  display: block;
+  margin-top: 10px;
+  max-height: 160px;
+  max-width: 100%;
+  border: 1px solid var(--gv-border);
+}
+
+/* order page: where the Send Money payment stands */
+.gv-sendmoney-status {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: var(--gv-bg);
+  font-size: 14px;
+}
+
+.gv-sendmoney-status i {
+  font-size: 20px;
+  color: var(--gv-primary-dark);
+}
+
+.gv-sendmoney-status.is-rejected i {
+  color: var(--gv-danger);
+}
+
+.gv-sendmoney-status.is-approved i {
+  color: var(--gv-success);
+}
+
 .gv-empty {
   text-align: center;
   padding: 70px 20px;

@@ -68,13 +68,20 @@ function appendForm(form, key, value) {
   form.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
 }
 
+function toForm(data) {
+  const form = new FormData();
+  Object.entries(data || {}).forEach(([k, v]) => appendForm(form, k, v));
+  return form;
+}
+
 /** multipart/form-data (file uploads: avatar, chat attachment, return photos). `data` is a plain object -
     nested arrays / objects and File values are sent the way Laravel reads them. */
 export function postForm(url, data, config = {}) {
-  const form = new FormData();
-  Object.entries(data || {}).forEach(([k, v]) => appendForm(form, k, v));
   // without this header axios would turn the FormData back into JSON
-  return request({ method: 'post', url, data: form, ...config, headers: { ...(config.headers || {}), 'Content-Type': 'multipart/form-data' } });
+  return request({ method: 'post', url, data: toForm(data), ...config, headers: { ...(config.headers || {}), 'Content-Type': 'multipart/form-data' } });
 }
+
+/** postRaw (the full envelope) as multipart - the checkout with a Send Money screenshot. */
+export const postFormRaw = (url, data) => envelope({ method: 'post', url, data: toForm(data), headers: { 'Content-Type': 'multipart/form-data' } });
 
 export default http;

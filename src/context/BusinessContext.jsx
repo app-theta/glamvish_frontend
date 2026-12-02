@@ -39,6 +39,8 @@ export const PAYMENT_MAP = {
   aamarpay_status: 'AamarPay',
   stripe_status: 'Stripe',
   paypal_status: 'Paypal',
+  // money sent by hand to the store's bKash / Nagad / Rocket number, checked by the store
+  manual_payment_status: 'Send Money',
 };
 
 /**
@@ -92,6 +94,8 @@ export function BusinessProvider({ initial = null, children }) {
       enabledPayments: Object.entries(PAYMENT_MAP)
         .filter(([flag]) => paymentMethods[flag] === true)
         .map(([, type]) => type),
+      // Send Money: the store's numbers [{ id, name, number, note }] and the least a customer may send
+      sendMoney: info?.send_money || null,
       loading,
       error,
       closed,

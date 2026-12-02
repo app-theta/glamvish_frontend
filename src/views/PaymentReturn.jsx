@@ -95,7 +95,8 @@ export default function PaymentReturn({ status }) {
  */
 export function PayAgain({ code, token, order, initial, children }) {
   const { enabledPayments, currencySymbol, info } = useBusiness();
-  const online = enabledPayments.filter((type) => type !== 'Cash On Delivery');
+  // online gateways only: cash and Send Money (checked by the store) are not "pay now" methods
+  const online = enabledPayments.filter((type) => type !== 'Cash On Delivery' && type !== 'Send Money');
   const [method, setMethod] = useState(online.includes(initial) ? initial : online[0] || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

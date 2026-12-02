@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useBusiness } from '@/context/BusinessContext';
 import { money, productImage } from '@/utils/product';
 
-const PAY = { 'Cash On Delivery': 'Cash on delivery', SSL: 'Card payment', Stripe: 'Card payment', AamarPay: 'Card payment', Paypal: 'PayPal', Bkash: 'bKash', Nagad: 'Nagad' };
+const PAY = { 'Cash On Delivery': 'Cash on delivery', SSL: 'Card payment', Stripe: 'Card payment', AamarPay: 'Card payment', Paypal: 'PayPal', Bkash: 'bKash', Nagad: 'Nagad', 'Send Money': 'Mobile banking (Send Money)' };
 
 const longDate = (d) => {
   const x = new Date(`${String(d || '').slice(0, 10)}T00:00:00`);
@@ -48,6 +48,9 @@ export default function OrderSuccess({ given }) {
   const o = order || {};
   const lines = o.products || [];
   const cod = o.payment_type === 'Cash On Delivery';
+  // Send Money: the store checks the payment first; whatever was not sent is paid on delivery
+  const sm = o.payment_type === 'Send Money' ? (o.send_money || {}) : null;
+  const smRest = sm ? Math.max(0, Math.round((Number(o.total_amount) - Number(sm.amount || 0)) * 100) / 100) : 0;
   const addr = o.shipping_address || {};
   // the store's own "what happens next" list (admin > business settings); the design's three steps otherwise
   const steps = (Array.isArray(info?.step_after_order_success) ? info.step_after_order_success : []).filter((s) => String(s || '').trim());
@@ -68,6 +71,18 @@ export default function OrderSuccess({ given }) {
             <div><dt>Total</dt><dd>{m(o.total_amount)}</dd></div>
             <div><dt>Payment</dt><dd>{PAY[o.payment_type] || o.payment_type || ''}</dd></div>
           </dl>
+          {sm ? (
+            <p className="gv-pay-note text-start mb-4">
+              <i className="bi bi-hourglass-split"></i>
+              <span>
+                <span>We are checking your payment.</span> <b>{m(sm.amount)}</b> · TrxID <b data-no-i18n="">{sm.transaction_id}</b>
+                <small className="d-block">
+                  <span>Your order is packed once we confirm it.</span>
+                  {smRest > 0 ? <> <span>Pay the rest on delivery:</span> <b>{m(smRest)}</b></> : null}
+                </small>
+              </span>
+            </p>
+          ) : null}
           <div className="gv-dash-actions justify-content-center">
             <Link href={trackHref} className="btn-gv btn-gv-dark"><i className="bi bi-truck"></i>Track your order</Link>
             <Link href="/shop" className="btn-gv">Continue shopping</Link>
@@ -112,9 +127,11 @@ export default function OrderSuccess({ given }) {
                   <>
                     <li><i className="bi bi-envelope-check"></i><span><b>Confirmation email</b>Your order details are on their way to your inbox.</span></li>
                     <li><i className="bi bi-box-seam"></i><span><b>We pack your order</b>You&apos;ll get a tracking number as soon as it ships.</span></li>
-                    {cod
-                      ? <li><i className="bi bi-cash-coin"></i><span><b>Pay on delivery</b>Have {m(o.total_amount)} ready when your parcel arrives.</span></li>
-                      : <li><i className="bi bi-credit-card"></i><span><b>Payment received</b>Your payment of {m(o.total_amount)} is confirmed.</span></li>}
+                    {sm
+                      ? <li><i className="bi bi-shield-check"></i><span><b>We check your payment</b>We match your TrxID with our account, then confirm the order.</span></li>
+                      : cod
+                        ? <li><i className="bi bi-cash-coin"></i><span><b>Pay on delivery</b>Have {m(o.total_amount)} ready when your parcel arrives.</span></li>
+                        : <li><i className="bi bi-credit-card"></i><span><b>Payment received</b>Your payment of {m(o.total_amount)} is confirmed.</span></li>}
                   </>
                 )}
               </ol>

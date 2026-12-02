@@ -10,6 +10,7 @@ import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import { guestId, writeJson } from '@/lib/storage';
 import { money } from '@/utils/product';
+import SendMoneyFields, { emptySendMoney, sendMoneyPayload } from '@/components/common/SendMoneyFields';
 import { shippingFor } from './Cart';
 
 /** PayPal does not take BDT: it charges US dollars at the store's rate - shown before paying. */
@@ -38,6 +39,7 @@ export const PAY_LABELS = {
   AamarPay: ['aamarPay', 'Cards, mobile banking and internet banking.'],
   Stripe: ['Stripe', 'Pay by card with Stripe.'],
   Paypal: ['PayPal', 'Pay with your PayPal account.'],
+  'Send Money': ['Mobile banking (Send Money)', 'Send money to our bKash / Nagad / Rocket number.'],
 };
 
 const COUNTRIES = ['Bangladesh', 'United States', 'United Kingdom', 'Australia'];
@@ -46,7 +48,7 @@ export default function Checkout() {
   const router = useRouter();
   const toast = useToast();
   const { customer } = useAuth();
-  const { currencySymbol, shipping, enabledPayments, features, info } = useBusiness();
+  const { currencySymbol, shipping, enabledPayments, features, info, sendMoney } = useBusiness();
   const { items, subtotal, apiCart, coupon, setCoupon, clear, applyPrices, ready } = useCart();
   const m = (n) => money(n, currencySymbol);
   const renderedAt = useRef(Date.now());
@@ -59,6 +61,8 @@ export default function Checkout() {
   const [validated, setValidated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [otp, setOtp] = useState({ open: false, value: '' });
+  // Send Money: which number, how much, from which number, TrxID, screenshot
+  const [sm, setSm] = useState(() => emptySendMoney(0));
 
   useEffect(() => { if (!pay && enabledPayments.length) setPay(enabledPayments[0]); }, [enabledPayments, pay]);
 
@@ -109,6 +113,17 @@ export default function Checkout() {
   const ship = shippingFor(subtotal, shipping, area);
   const total = Math.round((subtotal - discount + ship) * 100) / 100;
   const city = info?.city || 'city';
+  const isSendMoney = pay === 'Send Money';
+
+  // the amount follows the order total until the customer types their own
+  const smTouched = useRef(false);
+  useEffect(() => {
+    if (!smTouched.current) setSm((cur) => ({ ...cur, amount: total ? String(total) : '' }));
+  }, [total]);
+  const changeSm = (next) => {
+    if (next.amount !== sm.amount) smTouched.current = true;
+    setSm(next);
+  };
 
   const applyCoupon = async () => {
     if (!code.trim()) { toast('Please enter a coupon code'); return; }
@@ -129,6 +144,12 @@ export default function Checkout() {
     const form = document.getElementById('checkoutForm');
     if (!form.checkValidity()) { setValidated(true); toast('Please fill the required fields'); return; }
     if (!items.length) { toast('Your cart is empty'); return; }
+    if (isSendMoney) {
+      const least = Math.min(Number(sendMoney?.min_amount) || 0, total);
+      const sent = Number(sm.amount) || 0;
+      if (sent < least) { toast('Please send at least the minimum amount.'); return; }
+      if (sent > total) { toast('You cannot send more than the order total.'); return; }
+    }
     setBusy(true);
     const payload = {
       cart: apiCart,
@@ -149,6 +170,8 @@ export default function Checkout() {
       guest_id: guestId(),
       website: '',
       form_rendered_at: Math.floor(renderedAt.current / 1000),
+      // Send Money: sent as multipart with the screenshot
+      ...(isSendMoney ? sendMoneyPayload(sm) : {}),
     };
     try {
       const res = await checkoutApi.place(payload);
@@ -224,6 +247,10 @@ export default function Checkout() {
               })}
             </div>
             {pay === 'Paypal' ? <PayPalCharge total={total} symbol={currencySymbol} charge={info?.paypal_charge} /> : null}
+            {isSendMoney && sendMoney ? (
+              <SendMoneyFields accounts={sendMoney.accounts} minAmount={sendMoney.min_amount} total={total}
+                symbol={currencySymbol} value={sm} onChange={changeSm} idPrefix="co-sm" />
+            ) : null}
           </div>
         </div>
         <div className="col-lg-5">
