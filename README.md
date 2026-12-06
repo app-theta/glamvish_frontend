@@ -90,6 +90,11 @@ npm run dev              # http://localhost:3000
 ## ৬. লাইভে দেওয়া (deploy)
 
 - **Vercel**: project import → Environment Variables-এ ৩ নম্বরের সেটিংগুলো → deploy।
+- **এখনকার লাইভ (Enhance সার্ভার, glamvish.com)**: code যায় শুধু git দিয়ে। লোকালে commit করে push দেওয়ার পর
+  server-এর terminal-এ: `git pull && bash deploy.sh`। এটা Node.js আর `.env.local` দেখে নেয়,
+  `package-lock.json` বদলালে তবেই `npm ci` চালায়, তারপর `npm run build`, app restart আর শেষে সাইট পরীক্ষা করে।
+  Server-এর `.env.local`-এ লাইভের ঠিকানা দেবেন (`NEXT_PUBLIC_API_BASE_URL=https://app.glamvish.com`,
+  `NEXT_PUBLIC_SITE_URL=https://glamvish.com`)। এই মান build-এর ভেতরে বসে যায়, তাই বদলালে আবার `bash deploy.sh`।
 - **নিজের সার্ভার (VPS)**: `npm install` → `npm run build` → `npm start -- -p 3000` (pm2 দিয়ে চালু রাখা ভালো:
   `pm2 start npm --name glamvish -- start`), সামনে Nginx দিয়ে domain।
 - cache: home পেজ ২ মিনিট, product / blog / policy / reels পেজ ৫ মিনিট, sitemap ১ ঘণ্টা পর পর নতুন হয়। সাথে সাথে চাইলে
