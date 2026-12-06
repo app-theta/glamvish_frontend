@@ -45,9 +45,21 @@ fi
 
 step "3/5 Building the site (takes a few minutes)"
 # NEXT_PUBLIC_* values are written into the build: after changing them in the .env file, run this again.
-# NEXT_BUILD_CPUS: a hosting account may start only a few processes; one worker per CPU core (31 here)
-# ends in "spawn ... EAGAIN". Override: NEXT_BUILD_CPUS=1 bash deploy.sh
-NEXT_BUILD_CPUS="${NEXT_BUILD_CPUS:-2}" NEXT_TELEMETRY_DISABLED=1 npm run build || fail "next build failed: the running site was not restarted. Fix the error above and run again (if it says EAGAIN: NEXT_BUILD_CPUS=1 bash deploy.sh)."
+#
+# The hosting account may run only a few processes AND threads at once (every thread counts). By default
+# the build starts one worker per CPU core (31 here) and the compiler one thread per core in each, and
+# dies with "spawn ... EAGAIN". So: 1 build worker, 2 threads for each thread pool.
+# Override if needed: NEXT_BUILD_CPUS=2 BUILD_THREADS=4 bash deploy.sh
+export NEXT_BUILD_CPUS="${NEXT_BUILD_CPUS:-1}"
+threads="${BUILD_THREADS:-2}"
+export TOKIO_WORKER_THREADS="$threads" RAYON_NUM_THREADS="$threads" UV_THREADPOOL_SIZE="$threads"
+export NEXT_TELEMETRY_DISABLED=1
+# workers left behind by a build that died earlier still count against the limit
+pkill -u "$(id -u)" -f 'jest-worker/processChild.js' 2>/dev/null && echo "Stopped workers left by an earlier build."
+if ! npm run build; then
+    warn "Process limit of this account: $(ulimit -u) (cgroup: $(cat /sys/fs/cgroup/pids.max 2>/dev/null || echo '?'), in use: $(cat /sys/fs/cgroup/pids.current 2>/dev/null || echo '?'))"
+    fail "next build failed: the running site was not restarted. Fix the error above and run again."
+fi
 
 step "4/5 Restarting the site"
 if command -v pm2 >/dev/null 2>&1 && pm2 describe glamvish-frontend >/dev/null 2>&1; then
