@@ -40,7 +40,13 @@ const LEGACY = {
   '/account-delete.html': '/account/delete',
 };
 
+// How many worker processes `next build` starts. By default one per CPU core (31 on the live server),
+// more than the hosting account may start: the build then dies with "spawn ... EAGAIN".
+// deploy.sh sets NEXT_BUILD_CPUS; unset (local) = Next's default.
+const buildCpus = Number(process.env.NEXT_BUILD_CPUS) || undefined;
+
 const nextConfig = {
+  ...(buildCpus ? { experimental: { cpus: buildCpus } } : {}),
   images: {
     remotePatterns: apiUrl
       ? [{ protocol: apiUrl.protocol.replace(':', ''), hostname: apiUrl.hostname, port: apiUrl.port || undefined }]
