@@ -59,9 +59,15 @@ pkill -u "$(id -u)" -f 'jest-worker/processChild.js' 2>/dev/null && echo "Stoppe
 # Enhance runs the app as "install_nvm_and_node.sh ... npm start" and starts it again whenever it stops.
 # With no finished build that start fails at once, again and again (every second), and the restarts use
 # up the site's process limit: then the build can not start its workers ("EAGAIN").
+# Stop them; when the app was removed in the panel they stay stopped, when it is still there they come back.
 if [ ! -f .next/BUILD_ID ] && pgrep -u "$(id -u)" -f 'install_nvm_and_node' >/dev/null; then
-    fail "The Node.js app keeps restarting (there is no build yet) and uses up the process limit.
-Stop the Node.js app in the Enhance panel first, then run bash deploy.sh again, then start the app."
+    pkill -u "$(id -u)" -f 'install_nvm_and_node'
+    sleep 8
+    if pgrep -u "$(id -u)" -f 'install_nvm_and_node' >/dev/null; then
+        fail "The Node.js app keeps restarting (there is no build yet) and uses up the process limit.
+Delete the Node.js worker in the Enhance panel (Advanced > Worker processes) first, then run bash deploy.sh again, then launch it."
+    fi
+    echo "Stopped app processes left over from a removed worker."
 fi
 if ! npm run build; then
     fail "next build failed: the running site was not restarted. Fix the error above and run again.
