@@ -56,19 +56,28 @@ export TOKIO_WORKER_THREADS="$threads" RAYON_NUM_THREADS="$threads" UV_THREADPOO
 export NEXT_TELEMETRY_DISABLED=1
 # workers left behind by a build that died earlier still count against the limit
 pkill -u "$(id -u)" -f 'jest-worker/processChild.js' 2>/dev/null && echo "Stopped workers left by an earlier build."
+# Enhance runs the app as "install_nvm_and_node.sh ... npm start" and starts it again whenever it stops.
+# With no finished build that start fails at once, again and again (every second), and the restarts use
+# up the site's process limit: then the build can not start its workers ("EAGAIN").
+if [ ! -f .next/BUILD_ID ] && pgrep -u "$(id -u)" -f 'install_nvm_and_node' >/dev/null; then
+    fail "The Node.js app keeps restarting (there is no build yet) and uses up the process limit.
+Stop the Node.js app in the Enhance panel first, then run bash deploy.sh again, then start the app."
+fi
 if ! npm run build; then
-    warn "Process limit of this account: $(ulimit -u) (cgroup: $(cat /sys/fs/cgroup/pids.max 2>/dev/null || echo '?'), in use: $(cat /sys/fs/cgroup/pids.current 2>/dev/null || echo '?'))"
-    fail "next build failed: the running site was not restarted. Fix the error above and run again."
+    fail "next build failed: the running site was not restarted. Fix the error above and run again.
+If it says EAGAIN: stop the Node.js app in the Enhance panel, run bash deploy.sh again, then start the app."
 fi
 
 step "4/5 Restarting the site"
 if command -v pm2 >/dev/null 2>&1 && pm2 describe glamvish-frontend >/dev/null 2>&1; then
     pm2 reload glamvish-frontend --update-env && echo "Restarted with pm2."
-elif [ -d tmp ] || [ -f tmp/restart.txt ]; then
-    # LiteSpeed / Passenger style Node.js apps restart when this file changes
-    touch tmp/restart.txt && echo "Restart asked (tmp/restart.txt)."
+elif pgrep -u "$(id -u)" -f 'install_nvm_and_node|next-server|next start|npm start' >/dev/null; then
+    # Enhance: stop the running app, the panel's app runner starts it again with the new build
+    pkill -u "$(id -u)" -f 'install_nvm_and_node|next-server|next start|npm start'
+    echo "Stopped the running app: Enhance starts it again by itself in a few seconds."
+    sleep 10
 else
-    warn "Restart the Node.js app yourself in the hosting panel now, then wait a few seconds."
+    warn "The Node.js app is not running: start it in the Enhance panel now (it runs: npm start -- -p 3000)."
 fi
 
 step "5/5 Checking the site"
@@ -76,7 +85,7 @@ sleep 5
 code=$(curl -s -o /dev/null -w '%{http_code}' "$site/")
 echo "$site/ answers: $code"
 if [ "$code" != "200" ]; then
-    warn "Not 200 yet. 503 = the Node.js app is not running: restart it in the hosting panel."
+    warn "Not 200 yet. 503 = the Node.js app is not running (yet): wait a little, or start it in the Enhance panel."
     warn "A page saying \"We'll be back soon\" = the site runs but can not reach the API at $api."
 fi
 
