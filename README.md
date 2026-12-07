@@ -90,11 +90,20 @@ npm run dev              # http://localhost:3000
 ## ৬. লাইভে দেওয়া (deploy)
 
 - **Vercel**: project import → Environment Variables-এ ৩ নম্বরের সেটিংগুলো → deploy।
-- **এখনকার লাইভ (Enhance সার্ভার, glamvish.com)**: code যায় শুধু git দিয়ে। লোকালে commit করে push দেওয়ার পর
-  server-এর terminal-এ: `git pull && bash deploy.sh`। এটা Node.js আর `.env.local` দেখে নেয়,
-  `package-lock.json` বদলালে তবেই `npm ci` চালায়, তারপর `npm run build`, app restart আর শেষে সাইট পরীক্ষা করে।
-  Server-এর `.env.local`-এ লাইভের ঠিকানা দেবেন (`NEXT_PUBLIC_API_BASE_URL=https://app.glamvish.com`,
-  `NEXT_PUBLIC_SITE_URL=https://glamvish.com`)। এই মান build-এর ভেতরে বসে যায়, তাই বদলালে আবার `bash deploy.sh`।
+- **এখনকার লাইভ (Enhance সার্ভার, frontend.glamvish.com)**: ওই সার্ভারে build চলে না (process-এর সীমা খুব ছোট),
+  তাই build হয় PC-তে, code যায় git দিয়ে:
+  1. লোকালে commit করে push।
+  2. PC-তে লাইভের ঠিকানা দিয়ে build (লোকালের `.env.local` বদলাতে হয় না, command-এর মান আগে ধরা হয়):
+     `NEXT_PUBLIC_API_BASE_URL=https://app.glamvish.com NEXT_PUBLIC_SITE_URL=https://frontend.glamvish.com npm run build`।
+     `NEXT_PUBLIC_*` মান build-এর ভেতরে বসে যায়, তাই ঠিকানা বদলালে আবার build।
+  3. `.next` ফোল্ডার zip (ভেতরের `cache` আর `dev` বাদে)।
+  4. Server-এ: `git pull`, zip upload, `unzip -o <zip>`, তারপর Enhance → Advanced → Worker processes → Restart।
+  - Worker: Node 24.23.0, `npm start -- -p 3000 -H 0.0.0.0`, port 3000, proxy path `/frontend-node-3000`
+    (খালি দিলে worker main domain glamvish.com দখল করে নেয়)।
+  - Subdomain থেকে Node-এ যায় root-এর `.htaccess` → `hosting/index.php` দিয়ে (PHP proxy)। ফলে project-এর কোনো ফাইল
+    বাইরে থেকে খোলা যায় না।
+  - Main domain glamvish.com-এ নিলে PHP লাগবে না: SITE ঠিকানা `https://glamvish.com` দিয়ে build, worker-এর proxy path খালি,
+    `hosting/` মুছে root `.htaccess`-এ glamvish.com-এ redirect।
 - **নিজের সার্ভার (VPS)**: `npm install` → `npm run build` → `npm start -- -p 3000` (pm2 দিয়ে চালু রাখা ভালো:
   `pm2 start npm --name glamvish -- start`), সামনে Nginx দিয়ে domain।
 - cache: home পেজ ২ মিনিট, product / blog / policy / reels পেজ ৫ মিনিট, sitemap ১ ঘণ্টা পর পর নতুন হয়। সাথে সাথে চাইলে
