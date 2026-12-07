@@ -1,0 +1,9 @@
+# frontend.glamvish.com: every address goes to index.php, which passes it to the Next.js app (port 3000).
+DirectoryIndex index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^index\.php$ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
