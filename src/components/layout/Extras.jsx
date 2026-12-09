@@ -62,14 +62,21 @@ export function BackToTop() {
 }
 
 /** The home page's offer popup - shows on every visit to the home page (after 2.5 s).
-    `offer` = business info's offer_popup { title, text, coupon_code, image } from the admin. */
+    `offer` = business info's offer_popup { eyebrow, title, text, coupon_code, button_text, button_link, image }
+    from the admin (Website Content > Offer Popup). No button link = "Shop now" to /shop;
+    a link to another site (https://...) opens in a new window. */
 export function PromoPopup({ offer = {} }) {
   const router = useRouter();
-  // the popup lives in the home page: close it properly (backdrop and all) before leaving for the shop
+  const link = offer.button_link || '/shop';
+  const label = offer.button_text || 'Shop now';
+  const external = /^https?:\/\//i.test(link);
+  // another site: a new window opens, the popup just closes behind it
+  const goOut = () => modal('promoModal')?.hide();
+  // the popup lives in the home page: close it properly (backdrop and all) before leaving for the page
   const goShop = (e) => {
     e.preventDefault();
     let gone = false;
-    const go = () => { if (!gone) { gone = true; router.push('/shop'); } };
+    const go = () => { if (!gone) { gone = true; router.push(link); } };
     const el = document.getElementById('promoModal');
     if (!el?.classList.contains('show')) { go(); return; }
     el.addEventListener('hidden.bs.modal', go, { once: true });
@@ -105,13 +112,19 @@ export function PromoPopup({ offer = {} }) {
           <button type="button" className="btn-close gv-promo-close" data-bs-dismiss="modal" aria-label="Close"></button>
           <div className="gv-promo-pop">
             {/* only the admin's own picture and title */}
-            {offer.image ? <Link href="/shop" className="gv-promo-pop-img" tabIndex={-1} aria-hidden="true" onClick={goShop}><img src={offer.image} alt="" loading="lazy" /></Link> : null}
+            {offer.image ? (
+              external
+                ? <a href={link} target="_blank" rel="noopener noreferrer" className="gv-promo-pop-img" tabIndex={-1} aria-hidden="true" onClick={goOut}><img src={offer.image} alt="" loading="lazy" /></a>
+                : <Link href={link} className="gv-promo-pop-img" tabIndex={-1} aria-hidden="true" onClick={goShop}><img src={offer.image} alt="" loading="lazy" /></Link>
+            ) : null}
             <div className="gv-promo-pop-body">
-              <div className="gv-eyebrow">Limited offer</div>
+              {offer.eyebrow ? <div className="gv-eyebrow">{offer.eyebrow}</div> : null}
               {offer.title ? <h2 id="promoTitle" className="gv-promo-pop-title">{offer.title}</h2> : null}
               {offer.text ? <p>{offer.text}</p> : null}
               {offer.coupon_code ? <p>Use code <b className="gv-promo-code">{offer.coupon_code}</b> at checkout.</p> : null}
-              <Link href="/shop" className="btn-gv btn-gv-dark" onClick={goShop}>Shop now</Link>
+              {external
+                ? <a href={link} target="_blank" rel="noopener noreferrer" className="btn-gv btn-gv-dark" onClick={goOut}>{label}</a>
+                : <Link href={link} className="btn-gv btn-gv-dark" onClick={goShop}>{label}</Link>}
               <button type="button" className="gv-promo-skip" data-bs-dismiss="modal">No thanks</button>
             </div>
           </div>
