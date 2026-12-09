@@ -1,11 +1,14 @@
-# Live server (Enhance + LiteSpeed), when frontend.glamvish.com's document root is this project folder:
-# every address goes to hosting/index.php, which passes it to the Next.js app (port 3000).
-# So no file of the project (package.json, src, .env.local) can be opened from the web.
-DirectoryIndex hosting/index.php
+# The website lives at https://glamvish.com (the Enhance worker serves it directly, no PHP).
+# This folder is still the document root of the old frontend.glamvish.com subdomain, so every
+# address there moves to the same page on glamvish.com, and no project file (.env.local, src,
+# package.json) can be opened from the web.
 Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^hosting/index\.php$ - [L]
-    RewriteRule ^ hosting/index.php [L]
+    RewriteRule ^(.*)$ https://glamvish.com/$1 [R=301,L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Redirect 301 / https://glamvish.com/
 </IfModule>
