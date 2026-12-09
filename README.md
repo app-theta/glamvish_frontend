@@ -100,8 +100,6 @@ npm run dev              # http://localhost:3000
   4. Server-এ: `git pull`, zip upload, `rm -rf .next`, `unzip -o <zip>`, তারপর Enhance → Advanced → Worker processes → Restart।
   - Worker: Node 24.23.0, `npm start -- -p 3000 -H 0.0.0.0`, port 3000, proxy path **খালি**
     (খালি মানে worker সরাসরি main domain glamvish.com চালায়, PHP লাগে না)।
-  - পুরনো frontend.glamvish.com subdomain-এর document root এখনো এই ফোল্ডার; root-এর `.htaccess` সেখানকার সব ঠিকানা
-    glamvish.com-এ 301 redirect করে, ফলে project-এর কোনো ফাইল (`.env.local`, `src`) বাইরে থেকে খোলা যায় না।
 - **নিজের সার্ভার (VPS)**: `npm install` → `npm run build` → `npm start -- -p 3000` (pm2 দিয়ে চালু রাখা ভালো:
   `pm2 start npm --name glamvish -- start`), সামনে Nginx দিয়ে domain।
 - cache: home পেজ ২ মিনিট, product / blog / policy / reels পেজ ৫ মিনিট, sitemap ১ ঘণ্টা পর পর নতুন হয়। সাথে সাথে চাইলে
