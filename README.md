@@ -97,7 +97,7 @@ npm run dev              # http://localhost:3000
      `next-build.zip`-এ। লোকালের `.env.local` বদলায় না। খালি `npm run build` লোকালের ঠিকানা বসায়, সেটা লাইভে দেবে না।
   2. `git add -A`, commit, push (zip সহ)।
   3. Server-এ: `cd ~/public_html && bash deploy.sh`। এটা `git pull` করে, `package-lock.json` বদলালে `npm ci`,
-     পুরনো `.next` মুছে zip খোলে, zip মুছে দেয়, Node বন্ধ করে (Enhance worker-এর Start mode Automatic, তাই নিজেই
+     পুরনো `.next` মুছে zip খোলে, zip মুছে দেয়, backend-এর (`~/app.glamvish.com`) `php artisan cache:clear` চালায়, Node বন্ধ করে (Enhance worker-এর Start mode Automatic, তাই নিজেই
      আবার চালু হয়), তারপর glamvish.com, /shop, robots.txt আর package.json লুকানো কিনা দেখে।
   - Worker: Node 24.23.0, `npm start -- -p 3000 -H 0.0.0.0`, port 3000, proxy path **খালি**
     (খালি মানে worker সরাসরি main domain glamvish.com চালায়, PHP লাগে না)।

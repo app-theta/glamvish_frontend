@@ -3,12 +3,14 @@
 #   PC:     npm run build:live  ->  git add -A, git commit, git push
 #   Server: cd ~/public_html && bash deploy.sh
 # Steps: git pull -> npm ci (only if package-lock.json changed) -> old .next out -> next-build.zip in
-# -> zip deleted -> Node restarted (Enhance's worker starts it again by itself) -> checks.
+# -> zip deleted -> backend (Laravel) cache cleared -> Node restarted (Enhance's worker starts it
+# again by itself) -> checks.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 ZIP=next-build.zip
 SITE=https://glamvish.com
+BACKEND="$HOME/app.glamvish.com"
 
 ok()   { echo "  ✓ $*"; }
 fail() { echo "  ✗ $*"; exit 1; }
@@ -36,7 +38,13 @@ unzip -oq "$ZIP"
 rm -f "$ZIP"
 ok "build $(cat .next/BUILD_ID) in place, zip deleted"
 
-echo "4) restart"
+echo "4) backend cache"
+# before the restart, so the website's first visits already get fresh data from the API
+[ -f "$BACKEND/artisan" ] || fail "$BACKEND/artisan not found"
+(cd "$BACKEND" && php artisan cache:clear) || fail "php artisan cache:clear failed in $BACKEND"
+ok "backend cache cleared ($BACKEND)"
+
+echo "5) restart"
 pkill -f "next start" || true
 pkill -f "next-server" || true
 code=000
@@ -48,7 +56,7 @@ done
 [ "$code" = "200" ] || fail "Node did not come back (last answer $code). Enhance -> Worker processes -> View logs"
 ok "Node is running again"
 
-echo "5) checks"
+echo "6) checks"
 c=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/");             [ "$c" = "200" ] && ok "$SITE/ 200" || fail "$SITE/ answered $c"
 c=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/shop");         [ "$c" = "200" ] && ok "$SITE/shop 200" || fail "$SITE/shop answered $c"
 c=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/package.json"); [ "$c" = "404" ] && ok "project files hidden (package.json 404)" || fail "$SITE/package.json answered $c"
