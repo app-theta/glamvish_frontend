@@ -91,14 +91,14 @@ npm run dev              # http://localhost:3000
 
 - **Vercel**: project import → Environment Variables-এ ৩ নম্বরের সেটিংগুলো → deploy।
 - **এখনকার লাইভ (Enhance সার্ভার, glamvish.com)**: ওই সার্ভারে build চলে না (process-এর সীমা খুব ছোট),
-  তাই build হয় PC-তে, code যায় git দিয়ে আর build (`.next`) যায় zip করে (`.next` git-এ থাকে না):
-  1. লোকালে commit করে push।
-  2. PC-তে `npm run build:live` (`scripts/build-live.mjs`): লাইভের ঠিকানা (`https://app.glamvish.com`,
-     `https://glamvish.com`) দিয়ে build করে, আর `.next` (`cache` আর `dev` বাদে) zip করে রাখে
-     `../glamvish-frontend-next-build.zip`-এ। লোকালের `.env.local` বদলায় না। খালি `npm run build` লোকালের
-     ঠিকানা বসায়, সেটা লাইভে দেবে না।
-  3. Server-এ (`~/public_html`): `git pull`, zip upload, `rm -rf .next`, `unzip -o <zip>`, তারপর
-     Enhance → Advanced → Worker processes → Restart।
+  তাই build হয় PC-তে, আর build (`.next`) git দিয়ে যায় একটা zip (`next-build.zip`) হয়ে (`.next` নিজে git-এ থাকে না):
+  1. PC-তে `npm run build:live` (`scripts/build-live.mjs`): লাইভের ঠিকানা (`https://app.glamvish.com`,
+     `https://glamvish.com`) দিয়ে build করে, আর `.next` (`cache` আর `dev` বাদে) zip করে রাখে root-এর
+     `next-build.zip`-এ। লোকালের `.env.local` বদলায় না। খালি `npm run build` লোকালের ঠিকানা বসায়, সেটা লাইভে দেবে না।
+  2. `git add -A`, commit, push (zip সহ)।
+  3. Server-এ: `cd ~/public_html && bash deploy.sh`। এটা `git pull` করে, `package-lock.json` বদলালে `npm ci`,
+     পুরনো `.next` মুছে zip খোলে, zip মুছে দেয়, Node বন্ধ করে (Enhance worker-এর Start mode Automatic, তাই নিজেই
+     আবার চালু হয়), তারপর glamvish.com, /shop, robots.txt আর package.json লুকানো কিনা দেখে।
   - Worker: Node 24.23.0, `npm start -- -p 3000 -H 0.0.0.0`, port 3000, proxy path **খালি**
     (খালি মানে worker সরাসরি main domain glamvish.com চালায়, PHP লাগে না)।
 - **নিজের সার্ভার (VPS)**: `npm install` → `npm run build` → `npm start -- -p 3000` (pm2 দিয়ে চালু রাখা ভালো:

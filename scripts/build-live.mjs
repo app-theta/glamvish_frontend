@@ -1,5 +1,5 @@
-// `npm run build:live`: builds the website with the LIVE addresses and puts the build (.next) in a zip
-// that goes straight to the server (public_html): upload, `rm -rf .next`, `unzip -o <zip>`, restart the worker.
+// `npm run build:live`: builds the website with the LIVE addresses and puts the build (.next) in
+// next-build.zip (project root). Commit + push it; on the server `bash deploy.sh` does the rest.
 // The local .env.local is not touched: these values win over it, and only for this build.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, rmSync, statSync } from 'node:fs';
@@ -13,7 +13,7 @@ const LIVE = {
 };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const zip = resolve(root, '..', 'glamvish-frontend-next-build.zip');
+const zip = join(root, 'next-build.zip');
 
 const run = (cmd, args, opts = {}) => {
   const r = spawnSync(cmd, args, { stdio: 'inherit', ...opts });
@@ -51,4 +51,4 @@ if (!existsSync(zip)) {
   process.exit(1);
 }
 console.log(`\n✓ ${zip} (${(statSync(zip).size / 1024 / 1024).toFixed(1)} MB)`);
-console.log('  Server: upload it to public_html, then: rm -rf .next  ->  unzip -o glamvish-frontend-next-build.zip  ->  restart the worker');
+console.log('  Next: git add -A, git commit, git push. Server: cd ~/public_html && bash deploy.sh');
