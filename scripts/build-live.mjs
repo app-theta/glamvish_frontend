@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const LIVE = {
   NEXT_PUBLIC_API_BASE_URL: 'https://app.glamvish.com',
-  NEXT_PUBLIC_SITE_URL: 'https://glamvish.com',
+  // testing on the subdomain for now; when the site moves to the main domain, set https://glamvish.com
+  // here and SITE in deploy.sh
+  NEXT_PUBLIC_SITE_URL: 'https://frontend.glamvish.com',
 };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,4 +53,4 @@ if (!existsSync(zip)) {
   process.exit(1);
 }
 console.log(`\n✓ ${zip} (${(statSync(zip).size / 1024 / 1024).toFixed(1)} MB)`);
-console.log('  Next: git add -A, git commit, git push. Server: cd ~/public_html && bash deploy.sh');
+console.log('  Next: git add -A, git commit, git push. Server: cd ~/frontend.glamvish.com && bash deploy.sh');

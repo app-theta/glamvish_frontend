@@ -90,17 +90,22 @@ npm run dev              # http://localhost:3000
 ## ৬. লাইভে দেওয়া (deploy)
 
 - **Vercel**: project import → Environment Variables-এ ৩ নম্বরের সেটিংগুলো → deploy।
-- **এখনকার লাইভ (Enhance সার্ভার, glamvish.com)**: ওই সার্ভারে build চলে না (process-এর সীমা খুব ছোট),
-  তাই build হয় PC-তে, আর build (`.next`) git দিয়ে যায় একটা zip (`next-build.zip`) হয়ে (`.next` নিজে git-এ থাকে না):
+- **এখনকার লাইভ (Enhance সার্ভার, testing চলছে frontend.glamvish.com-এ; glamvish.com বন্ধ)**: ওই সার্ভারে build চলে না
+  (process-এর সীমা খুব ছোট), তাই build হয় PC-তে, আর build (`.next`) git দিয়ে যায় একটা zip (`next-build.zip`) হয়ে:
   1. PC-তে `npm run build:live` (`scripts/build-live.mjs`): লাইভের ঠিকানা (`https://app.glamvish.com`,
-     `https://glamvish.com`) দিয়ে build করে, আর `.next` (`cache` আর `dev` বাদে) zip করে রাখে root-এর
+     `https://frontend.glamvish.com`) দিয়ে build করে, আর `.next` (`cache` আর `dev` বাদে) zip করে রাখে root-এর
      `next-build.zip`-এ। লোকালের `.env.local` বদলায় না। খালি `npm run build` লোকালের ঠিকানা বসায়, সেটা লাইভে দেবে না।
   2. `git add -A`, commit, push (zip সহ)।
-  3. Server-এ: `cd ~/public_html && bash deploy.sh`। এটা `git pull` করে, `package-lock.json` বদলালে `npm ci`,
-     পুরনো `.next` মুছে zip খোলে, zip মুছে দেয়, backend-এর (`~/app.glamvish.com`) `php artisan cache:clear` চালায়, Node বন্ধ করে (Enhance worker-এর Start mode Automatic, তাই নিজেই
-     আবার চালু হয়), তারপর glamvish.com, /shop, robots.txt আর package.json লুকানো কিনা দেখে।
-  - Worker: Node 24.23.0, `npm start -- -p 3000 -H 0.0.0.0`, port 3000, proxy path **খালি**
-    (খালি মানে worker সরাসরি main domain glamvish.com চালায়, PHP লাগে না)।
+  3. Server-এ: `cd ~/frontend.glamvish.com && bash deploy.sh`। এটা `git pull` করে, `package-lock.json` বদলালে `npm ci`,
+     পুরনো `.next` মুছে zip খোলে, zip মুছে দেয়, backend-এর (`~/app.glamvish.com`) `php artisan cache:clear` চালায়,
+     Node বন্ধ করে (Enhance worker-এর Start mode Automatic, তাই নিজেই আবার চালু হয়), তারপর সাইট, /shop,
+     robots.txt আর package.json লুকানো কিনা দেখে।
+  - Worker: Node 24.23.0, working directory `/frontend.glamvish.com`, `npm start -- -p 3000 -H 0.0.0.0`, port 3000,
+    proxy path `/frontend-node-3000` (খালি দিলে worker main domain glamvish.com দখল করে নেয়)।
+  - Worker শুধু main domain চালাতে পারে, তাই subdomain থেকে Node-এ যায় root-এর `.htaccess` → `hosting/index.php`
+    দিয়ে (PHP proxy)। ফলে project-এর কোনো ফাইল বাইরে থেকে খোলা যায় না।
+  - Main domain-এ নিলে: `build-live.mjs` আর `deploy.sh`-এ ঠিকানা `https://glamvish.com`, project `~/public_html`-এ,
+    worker-এর proxy path খালি, আর `hosting/` + root `.htaccess` মুছে দেওয়া।
 - **নিজের সার্ভার (VPS)**: `npm install` → `npm run build` → `npm start -- -p 3000` (pm2 দিয়ে চালু রাখা ভালো:
   `pm2 start npm --name glamvish -- start`), সামনে Nginx দিয়ে domain।
 - cache: home পেজ ২ মিনিট, product / blog / policy / reels পেজ ৫ মিনিট, sitemap ১ ঘণ্টা পর পর নতুন হয়। সাথে সাথে চাইলে

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Live server (glamvish.com, ~/public_html): puts the newest build online.
+# Live server (frontend.glamvish.com while testing, ~/frontend.glamvish.com): puts the newest build online.
+# The subdomain reaches Node through .htaccess -> hosting/index.php (the worker serves only the main domain).
 #   PC:     npm run build:live  ->  git add -A, git commit, git push
-#   Server: cd ~/public_html && bash deploy.sh
+#   Server: cd ~/frontend.glamvish.com && bash deploy.sh
 # Steps: git pull -> npm ci (only if package-lock.json changed) -> old .next out -> next-build.zip in
 # -> zip deleted -> backend (Laravel) cache cleared -> Node restarted (Enhance's worker starts it
 # again by itself) -> checks.
@@ -9,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 ZIP=next-build.zip
-SITE=https://glamvish.com
+SITE=https://frontend.glamvish.com
 BACKEND="$HOME/app.glamvish.com"
 
 ok()   { echo "  ✓ $*"; }

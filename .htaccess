@@ -1,0 +1,11 @@
+# Live server (Enhance + LiteSpeed), when frontend.glamvish.com's document root is this project folder:
+# every address goes to hosting/index.php, which passes it to the Next.js app (port 3000).
+# So no file of the project (package.json, src, .env.local) can be opened from the web.
+DirectoryIndex hosting/index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^hosting/index\.php$ - [L]
+    RewriteRule ^ hosting/index.php [L]
+</IfModule>
