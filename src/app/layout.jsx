@@ -2,6 +2,7 @@ import Script from 'next/script';
 import Providers from './providers.jsx';
 import { fontClass } from './fonts';
 import Maintenance from '@/components/common/Maintenance';
+import TrackingScripts from '@/components/common/TrackingScripts';
 import { api, getBundle } from '@/lib/api-server.js';
 import { JsonLd, SITE_URL, organizationLd, siteInfo } from '@/lib/seo.jsx';
 import { themeCss } from '@/theme/websiteTheme.js';
@@ -84,6 +85,8 @@ export default async function RootLayout({ children }) {
         {/* window.bootstrap (Modal / Offcanvas / Collapse / Dropdown / Tab) and window.Swiper */}
         <Script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" strategy="beforeInteractive" />
         <Script src="/assets/vendor/swiper/swiper-bundle.min.js" strategy="beforeInteractive" />
+        {/* Microsoft Clarity / Facebook Pixel, only when the admin set their ids */}
+        <TrackingScripts business={initial.bundle?.business} />
       </body>
     </html>
   );
